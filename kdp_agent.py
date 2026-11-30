@@ -24,6 +24,8 @@ from kdp.screen import latest_screens, screen_keywords
 from kdp.report import write_csv, write_html, write_json, write_keywords_csv
 from kdp.watch import load_watchlist, track_watchlist
 from kdp.nichewatch import niche_trends, watch_niches, weekly_rotation
+from kdp.season import season_seeds, season_text
+from kdp.trending import trending_seeds
 
 log = logging.getLogger("kdp")
 ROOT = Path(__file__).resolve().parent
@@ -172,6 +174,7 @@ def main():
     ro = sub.add_parser("rotate-niches", help="wybierz teraz nisze do obserwacji (normalnie po run)")
     common(ro, seeds=False)
     ro.add_argument("--fresh", action="store_true", help="wyczyść bieżący automatyczny wybór i wybierz od nowa")
+    sub.add_parser("season", help="które święta/sezony obsłużyć teraz (wydanie 30–90 dni przed szczytem)")
     sub.add_parser("telegram", help="połącz z botem Telegram (TELEGRAM_TOKEN w .env) i wyślij test")
     sub.add_parser("bot", help="bot Telegram odpowiadający na komendy (/sprawdz, /moje …)")
 
@@ -192,6 +195,8 @@ def main():
     run.add_argument("--rotate", type=int, default=0,
                      help="użyj tylko tylu seedów z listy, co tydzień innych")
     run.add_argument("--no-ai", action="store_true")
+    run.add_argument("--no-extra", action="store_true",
+                     help="bez dodatkowych seedów z kalendarza sezonowego i list Amazona (New Releases itd.)")
 
     args = p.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -203,6 +208,9 @@ def main():
 
     if args.cmd == "telegram":
         print(notify.setup(ROOT / ".env"))
+        return
+    if args.cmd == "season":
+        print(season_text())
         return
     if args.cmd == "bot":
         from kdp.bot import Bot
@@ -248,6 +256,14 @@ def main():
             do_report(db, market, out, advice)
         elif args.cmd == "run":
             seeds = load_seeds(args) or sys.exit("Podaj --seed lub --seeds")
+            if not args.no_extra:
+                # sezon (tylko rynki anglojęzyczne – frazy są po angielsku) i rosnące tematy z list Amazona
+                extra = season_seeds() if market in ("us", "uk", "ca", "au") else []
+                try:
+                    extra += trending_seeds(f, get_market(market), seeds + extra, ROOT / "trending.txt")
+                except Blocked as e:
+                    log.warning("Listy Amazona pominięte: %s", e)
+                seeds += [s for s in dict.fromkeys(extra) if s not in seeds]
             use_ai = not args.no_ai and llm.available()
             if not args.no_ai and not use_ai:
                 log.info("Brak ANTHROPIC_API_KEY lub pakietu anthropic – pomijam warstwę AI.")
@@ -277,7 +293,8 @@ def main():
                         break
             track_watchlist(f, db, market, WATCH)
             do_report(db, market, out, advice)
-            weekly_rotation(db, market, NICHES, WATCH)   # automatyczny wybór nisz do obserwacji
+            if market == args.market[0]:   # obserwacja nisz jest jedna (nisze.txt) – wybór z głównego rynku
+                weekly_rotation(db, market, NICHES, WATCH)   # automatyczny wybór nisz do obserwacji
 
 
 if __name__ == "__main__":

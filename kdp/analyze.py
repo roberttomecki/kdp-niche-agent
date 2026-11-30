@@ -55,7 +55,7 @@ def analyze_keyword(f: Fetcher, db: DB, m: Market, kw: str, hits: int = 0,
     result["sponsored_count"] = sum(1 for i in serp["items"] if i["sponsored"])
     result["top_products"] = [
         {k: p.get(k) for k in ("asin", "title", "price", "reviews", "rating", "bsr",
-                               "est_sales_day", "bought_month", "pages", "pub_date", "indie")}
+                               "est_sales_day", "bought_month", "pages", "pub_date", "indie", "img")}
         for p in products]
     db.save_niche(m.code, kw, result["score"], result)
     db.commit()

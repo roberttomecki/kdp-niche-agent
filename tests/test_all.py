@@ -36,12 +36,31 @@ def test_sales_curve():
     assert sales_per_day(None) == 0
 
 def test_score_orders_niches():
-    easy = [{"bsr": 40_000, "reviews": 10, "price": 7, "indie": True}] * 6 + [{"bsr": 900_000, "reviews": 5}] * 4
+    easy = [{"bsr": 40_000, "reviews": 10, "price": 9.99, "indie": True}] * 6 + [{"bsr": 900_000, "reviews": 5}] * 4
     hard = [{"bsr": 2_000, "reviews": 5000, "price": 7}] * 10
     dead = [{"bsr": 4_000_000, "reviews": 2}] * 10
     se, sh, sd = (score_niche(x, t, 1.0, 5) for x, t in [(easy, 800), (hard, 60000), (dead, 300)])
     assert se["score"] > sh["score"] and se["verdict"] == "dobra nisza"
     assert sd["verdict"] == "brak popytu"
+    cheap = [dict(x, price=5.99) if x.get("price") else x for x in easy]
+    assert score_niche(cheap, 800, 1.0, 5)["score"] < se["score"]     # ta sama sprzedaż, mniejszy zysk
+    assert se["est_profit_day_top"] > score_niche(cheap, 800, 1.0, 5)["est_profit_day_top"]
+
+
+def test_royalty_and_freshness():
+    from datetime import date
+    from kdp.score import age_days, royalty
+    assert royalty(9.99, 120) == round(9.99 * 0.6 - 1.00 - 120 * 0.012, 2)
+    assert royalty(5.99, 100) < 1 and royalty(None) == 0
+    assert royalty(12.99, 120, large=True) < royalty(12.99, 120)
+    today = date(2026, 11, 30)
+    assert age_days("March 3, 2026", today) == (today - date(2026, 3, 3)).days
+    assert age_days("3 March 2020", today) > 365 and age_days("bez daty", today) is None
+    new = [{"bsr": 60_000, "reviews": 2, "price": 9.99, "pub_date": "October 1, " + str(date.today().year)}] * 3
+    old = [dict(x, pub_date="October 1, 2015") for x in new]
+    filler = [{"bsr": 900_000, "reviews": 300, "price": 9.99}] * 7
+    fn, fo = score_niche(new + filler, 2000, 1.0, 5), score_niche(old + filler, 2000, 1.0, 5)
+    assert fn["fresh_sellers"] == 3 and fo["fresh_sellers"] == 0 and fn["score"] > fo["score"]
 
 class FakeFetcher:
     debug_dir = None
@@ -203,6 +222,9 @@ def test_niche_watch():
     rows = [(1, 500000), (2, 120000), (3, 180000), (4, 260000), (5, 90000)]
     assert sale_signals(rows) == (2, 4)
     assert sale_signals([(1, None), (2, 300000)]) == (1, 1)
+    steady = [(1, 40000), (2, 41000), (3, 39000)]          # bestseller: BSR stały, ale sprzedaje codziennie
+    assert sale_signals(steady) == (2, 2)
+    assert sale_signals(steady, factor=0.1) == (0, 2)        # na małym rynku ten sam BSR to <1 szt./dzień
 
 def test_niche_auto_rotation():
     import time as _t
@@ -243,3 +265,34 @@ def test_niche_junk_and_book_topics():
         w = root / "watch.txt"; w.write_text("B0HSCT2JS5 Password Log Book\n")
         labels = nw.own_labels(w)
         assert "deer hunting log book" in labels and "password log book" in labels
+
+
+def test_trending_titles_to_seeds():
+    from kdp.trending import parse_list_titles, title_to_seed
+    html = ('<div id="gridItemRoot"><img alt="Blood Sugar Log Book: Daily Diabetic Glucose Tracker"></div>'
+            '<div id="gridItemRoot"><img alt="The Women: A Novel by Kristin"></div>'
+            '<div id="gridItemRoot"><img alt="The Ultimate Password Book for Seniors (Large Print)"></div>')
+    titles = parse_list_titles(html)
+    assert len(titles) == 3
+    assert [title_to_seed(t) for t in titles] == ["blood sugar log book", None, "password book"]
+    assert title_to_seed("2027 Weekly Planner: 12 Months") == "weekly planner"
+
+
+def test_season_calendar():
+    from datetime import date
+    from kdp.season import easter, season_seeds, upcoming
+    assert easter(2027) == date(2027, 3, 28) and easter(2026) == date(2026, 4, 5)
+    names = [n for _, n, _ in upcoming(date(2026, 11, 30))]
+    assert "Walentynki" in names and "Boże Narodzenie" not in names      # 25 dni – za późno
+    assert "valentines day coloring book" in season_seeds(date(2026, 11, 30))
+
+
+def test_cover_lineup():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from PIL import Image
+    from cover_lineup import lineup
+    ours = [Image.new("RGB", (850, 1100), "gold")]
+    rivals = [Image.new("RGB", (600, 900), "navy")] * 3
+    out = lineup(ours, rivals, ["a", "b", "c"])
+    assert out.height > 218 + 110 and out.width > 4 * 100
+    assert out.getpixel((20 + 5, 24 + 100)) != (255, 255, 255)        # nasza okładka na pierwszym miejscu

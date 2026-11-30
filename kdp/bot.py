@@ -29,6 +29,7 @@ COMMANDS = [
     ("nisze", "sygnały sprzedaży w obserwowanych niszach"),
     ("obserwuj", "obserwuj niszę codziennie: /obserwuj fraza"),
     ("przestan", "przestań obserwować: /przestan fraza"),
+    ("sezon", "jakie święta/sezony obsłużyć teraz"),
     ("pomoc", "lista komend"),
 ]
 HELP = ("Komendy:\n" + "\n".join(f"/{c} – {d}" for c, d in COMMANDS)
@@ -146,6 +147,10 @@ class Bot:
     def cmd_nisze(self, arg):
         days = int(arg) if arg.isdigit() else 14
         return niche_trends(self._db(), self.market, self.niches, days)
+
+    def cmd_sezon(self, arg):
+        from kdp.season import season_text
+        return season_text()
 
     def cmd_obserwuj(self, arg):
         return add_niche(self.niches, arg)

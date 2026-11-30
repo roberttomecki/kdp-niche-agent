@@ -104,7 +104,9 @@ def parse_serp(html: str) -> dict:
         if star:
             m = re.search(r"(\d[.,]\d)", star.get("aria-label") or star.get_text())
             rating = float(m.group(1).replace(",", ".")) if m else None
+        img = card.select_one("img.s-image")
         items.append({"pos": pos, "asin": asin, "title": title, "sponsored": sponsored,
+                      "img": img.get("src") if img else None,
                       "price": to_price(price_el.get_text()) if price_el else None,
                       "reviews": reviews or 0, "rating": rating,
                       "bought_month": parse_bought(text),
@@ -137,6 +139,11 @@ def parse_product(html: str) -> dict:
     m = re.search(r"(\d{2,4})\s*(?:pages|Seiten|páginas|pagine)", details)
     if m:
         pages = int(m.group(1))
+    # „8.5 x 0.25 x 11 inches” → szerokość i wysokość; duży format (> 6,12 × 9") ma droższy druk
+    large = None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*x\s*\d+(?:\.\d+)?\s*x\s*(\d+(?:\.\d+)?)\s*inches", details)
+    if m:
+        large = float(m.group(1)) > 6.12 or float(m.group(2)) > 9
     title_el = soup.select_one("#productTitle")
     rev_el = soup.select_one("#acrCustomerReviewText")
     price_el = soup.select_one("#corePrice_feature_div .a-offscreen, #price, .a-price .a-offscreen")
@@ -152,5 +159,6 @@ def parse_product(html: str) -> dict:
         "price": to_price(price_el.get_text()) if price_el else None,
         "pages": pages,
         "pub_date": date,
+        "large_trim": large,
         "indie": any(x in details for x in INDIE_MARKERS),
     }
