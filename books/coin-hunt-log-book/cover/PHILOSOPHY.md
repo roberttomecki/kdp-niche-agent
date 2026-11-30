@@ -1,0 +1,11 @@
+# Sunburst Hoard
+
+**Joy as structure.** Sunburst Hoard treats delight as something you can build with a ruler. Everything radiates from one hot point of light: rays fan out like a stage spotlight, and every shape leans toward or away from that point. The eye never wanders. It is pulled in and then thrown back out, like a child who has just found something shiny. The composition feels spontaneous, but it is meticulously constructed. Each ray angle, each overlap and each tilt is the result of painstaking adjustment until the whole page hums.
+
+**Weight you can hold.** Letterforms are objects, not type. They are fat, rounded and generously outlined, then extruded into a solid third dimension so they sit on the page like stacked blocks. Outlines are thick and dark, and every highlight follows one consistent light source from the upper left. This is master-level execution: the same light touches letters, metal, wood and glass, so a cartoon world becomes believable through discipline.
+
+**Metal, wood, glass, sky.** The palette is small and saturated: deep marine blue and lagoon teal for air and depth, sun-yellow and warm gold for treasure, copper for warmth, chalk white for sparkle, one confident red for ceremony. Materials are told apart by how they catch light, not by texture noise. Metal gets bright rims and reeded edges, wood gets a calm grain, glass gets one clean crescent of reflection. Restraint gives the saturation its punch.
+
+**Scale as storytelling.** One element is enormous, one is intimate, and the rest form a supporting crowd. Proportions follow the golden ratio quietly: coin sizes grow in Fibonacci steps, and the spray of floating coins traces a logarithmic spiral that only a careful eye will notice. Rhythm comes from repetition with variation: many coins, never two exactly alike in angle or depth.
+
+**Clarity at arm's length and at thumbnail.** Hierarchy is brutally simple: the name first, the promise second, the proof third. Text is sparse and placed with breathing room. Nothing touches an edge it should not touch, and nothing overlaps by accident. The finished work should look like the product of deep expertise and countless hours of refinement: crisp, cheerful and inevitable.

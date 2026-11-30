@@ -10,7 +10,8 @@ z `/nisze` to kalendarz adwentowy z monetami (produkt fizyczny) – nie dla nas.
 ## Generowanie
 ```bash
 python make_interior.py                          # output/…_interior.pdf (104 strony)
-python cover/make_cover.py --pages 104 --seed 3  # output/…_cover.pdf (17,4842 × 11,25", grzbiet 0,2342")
+python cover/make_cover_kids.py --pages 104      # output/…_cover.pdf (17,4842 × 11,25", grzbiet 0,2342") – OKŁADKA DO KDP
+# (stara wersja φ „Golden Hoard”: cover/make_cover_golden.py – nadpisuje ten sam plik, nie używać do KDP)
 python marketing/make_marketing.py               # output/marketing/ – A+, mockupy, piny
 python ../../series/golden-stitch/check_pdf.py output/coin-hunt-log-book_8.5x11_interior.pdf \
        --gutter 0.625 --outer 0.5 --top 0.5 --bottom 0.5   # wynik: 0 poza marginesami, fonty osadzone
@@ -29,11 +30,17 @@ monety specjalne, centy 1959–2025; **dziennik znalezisk** 34 strony (680 wpis�
 (odciski awersu i rewersu); wymiany (2), coin roll hunts, lista marzeń, notatki, dyplom.
 Kroje: Fraunces + Atkinson Hyperlegible Next (OFL). Marginesy: grzbiet 0,625", reszta 0,5".
 
-**Okładka:** algorytm `cover/golden_hoard.js` (p5.js) – monety w spirali Vogla (kąt n·137,5°, promień c·√n),
-nominał i metal (miedź/srebro/złoto) = n mod 13 + rundy Fibonacciego, środek spirali w złotym punkcie przodu.
-Kremowy pas tytułu 11"/φ² ≈ 4,2" i ząbkowana linia jak rant monety – ta sama rodzina co Golden Stitch.
-Granat #0f2238, miedź #c8692f, złoto #e0aa34. Wyróżnik „Includes the new 1776 ~ 2026 coins”.
-Grzbiet bez tekstu. Prawy dolny róg tyłu wolny na kod kreskowy.
+**Okładka (od 30.11, decyzja Roberta: dopasować do konkurencji – ilustrowane okładki dziecięce):**
+`cover/make_cover_kids.py`, skill canvas-design, filozofia `cover/PHILOSOPHY.md` („Sunburst Hoard”).
+Promienie słońca w morskim turkusie, wypukły tytuł „COIN COLLECTING” (Luckiest Guy, żółty z granatowym konturem
+i wytłoczeniem 3D), czerwona wstęga „TREASURE HUNT”, „for Kids” (Baloo 2), otwarta skrzynia skarbów z kopcem monet,
+lupa z powiększoną monetą „LIBERTY 1776 ~ 2026” i zaznaczonym znakiem mennicy D, odznaka „50 challenges inside!”,
+granatowy pasek „Mint marks • Quarter checklists • Coin log • New 2026 coins”. Bez rysowanych dzieci i zwierząt
+(postacie rysowane kodem wyglądają karykaturalnie – jeśli Robert dostarczy ilustrację, można ją dodać).
+Tył: hasło „Every coin has a story. Go find it!”, panel z opisem i listą. Cała okładka jako SVG → PNG 300 dpi → PDF.
+Fonty: `cover/fonts/` (Luckiest Guy – Apache 2.0, Baloo 2 – OFL). Grzbiet granatowy bez tekstu.
+Prawy dolny róg tyłu wolny na kod kreskowy.
+Poprzednia okładka φ „Golden Hoard” (`cover/golden_hoard.js`, `make_cover_golden.py`) zostaje jako tło grafik marketingowych.
 
 ## Ustawienia w KDP
 - **Language:** English. **Low-content book: NIE** (jest treść edukacyjna). **Large-print:** NIE

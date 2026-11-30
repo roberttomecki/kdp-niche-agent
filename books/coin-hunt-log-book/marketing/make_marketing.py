@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 BOOK = HERE.parent
 ROOT = BOOK.parent.parent
 sys.path.insert(0, str(BOOK / "cover"))
-from make_cover import render_many  # noqa: E402
+from make_cover_golden import render_many  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "gs_mk", ROOT / "books" / "crochet-pattern-notebook" / "marketing" / "make_marketing.py")
