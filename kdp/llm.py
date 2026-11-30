@@ -13,7 +13,10 @@ PROMPT = """Jesteś analitykiem rynku Amazon KDP, specjalizujesz się w książk
 Poniżej dane z narzędzia: frazy z autocomplete Amazona (hits = jak często fraza wracała
 w podpowiedziach, przybliżenie popularności) i analiza konkurencji top wyników
 (BSR, szacowana sprzedaż/dzień, opinie, ceny, weak_sellers = książki z <50 opiniami,
-które mimo to sprzedają ≥0,5 szt./dzień – najważniejszy sygnał „da się wejść”).
+które mimo to sprzedają ≥0,5 szt./dzień – najważniejszy sygnał „da się wejść”;
+fresh_sellers = książki wydane <1 rok temu, które już się sprzedają; est_profit_day_top =
+szacowany zysk z tantiem $/dzień całego topu, median_royalty = tantiema $/szt. przy cenach konkurencji).
+Celem jest maksymalny ZYSK, nie obrót: tania nisza z wysoką sprzedażą może być gorsza od droższej.
 
 DANE:
 {data}
@@ -44,7 +47,8 @@ def compact(niches: list[dict], keywords: list[tuple], limit=40) -> str:
     rows = []
     for n in niches[:limit]:
         rows.append({k: n.get(k) for k in ("keyword", "score", "verdict", "total_results",
-                     "median_bsr", "est_sales_day_top", "sellers_in_top", "weak_sellers",
+                     "median_bsr", "est_sales_day_top", "sellers_in_top", "weak_sellers", "fresh_sellers",
+                     "est_profit_day_top", "median_royalty",
                      "median_reviews", "median_price", "indie_share", "keyword_hits")})
     analyzed = {n["keyword"] for n in niches}
     extra = [{"keyword": k, "hits": h} for k, _, h, _ in keywords if k not in analyzed][:80]

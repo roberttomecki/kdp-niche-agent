@@ -6,7 +6,7 @@ Dwa źródła fraz:
                      obserwowane przez AUTO_DAYS dni, potem usuwane z werdyktem wysłanym na Telegram.
 
 Każdego dnia: świeża strona wyników dla frazy + świeże strony top 10 książek -> historia BSR.
-Spadek BSR o ≥20% dzień do dnia (albo pojawienie się BSR) = sygnał sprzedaży.
+Spadek BSR o ≥20% dzień do dnia, pojawienie się BSR albo BSR stale ≥1 szt./dzień = sygnał sprzedaży.
 Po 1–2 tygodniach widać, czy książki w niszy sprzedają się regularnie, czy to był jednorazowy skok.
 """
 import json
@@ -18,7 +18,7 @@ from . import notify
 from .analyze import analyze_keyword
 from .http import Blocked
 from .markets import get_market
-from .score import relevant, topic_words
+from .score import relevant, sales_per_day, topic_words
 
 log = logging.getLogger("kdp")
 SALE_DROP = 0.8           # BSR spadł do ≤80% poprzedniego pomiaru → ktoś kupił
@@ -117,12 +117,16 @@ def watch_niches(f, db, market: str, path: Path) -> int:
     return done
 
 
-def sale_signals(rows) -> tuple[int, int]:
-    """(liczba sygnałów sprzedaży, liczba porównań dzień do dnia) z historii jednej książki."""
+def sale_signals(rows, factor: float = 1.0) -> tuple[int, int]:
+    """(liczba sygnałów sprzedaży, liczba porównań dzień do dnia) z historii jednej książki.
+
+    Bestseller sprzedający kilka sztuk dziennie ma stały BSR (brak spadku), więc BSR odpowiadający
+    ≥1 szt./dzień też liczymy jako sprzedaż – inaczej najmocniejsze książki niszy wypadałyby najsłabiej.
+    """
     sig = comps = 0
     for (_, prev, *_), (_, now, *_) in zip(rows, rows[1:]):
         comps += 1
-        if now and (not prev or now <= prev * SALE_DROP):
+        if now and (not prev or now <= prev * SALE_DROP or sales_per_day(now, factor) >= 1):
             sig += 1
     return sig, comps
 
@@ -135,7 +139,7 @@ def niche_stats(db, market: str, niche: dict, since: float) -> dict:
         if not rows:
             continue
         books += 1
-        sig, comps = sale_signals(rows)
+        sig, comps = sale_signals(rows, get_market(market).sales_factor)
         max_days = max(max_days, comps)
         total_sig += sig
         if sig:
@@ -179,7 +183,7 @@ def niche_trends(db, market: str, path: Path, days: int = 14) -> str:
         out += _line(kw, niche_stats(db, market, n, since), tag)
     if not out:
         return "Nie obserwuję żadnych nisz. Dodaj: /obserwuj fraza"
-    return (f"Obserwowane nisze (ostatnie {days} dni; sygnał = BSR spadł o ≥20% dzień do dnia):\n"
+    return (f"Obserwowane nisze (ostatnie {days} dni; sygnał = BSR spadł o ≥20% dzień do dnia albo stale ≥1 szt./dzień):\n"
             + "\n".join(out))
 
 

@@ -69,6 +69,35 @@ Na rynkach DE/FR/IT/ES seedy wpisuj w języku rynku (`dankbarkeitstagebuch`, `ca
 - Wyniki przesiewu: `kdp przesiew` (albo `kdp_agent.py screens`).
 - Zmienne w `.env`: `ROTATE`, `SCREEN`, `TOP`.
 
+## Zysk, świeżość, sezon, nowe tematy
+
+- **Ocena liczy zysk, nie obrót.** Z ceny, liczby stron i formatu agent szacuje tantiemę KDP
+  (50% ceny poniżej 9,99 $, 60% od 9,99 $, minus druk; `royalty()` w `kdp/score.py`). Nisza z książkami
+  po 5,99 $ traci do 30% oceny. Kolumny raportu: **Zysk $/dzień top**, **Tantiema $/szt.**
+- **„Nowe (<1 rok), a sprzedają”** – książki wydane w ostatnim roku, które już mają sprzedaż. Najmocniejszy
+  dowód, że nowa pozycja wejdzie; podbija ocenę razem ze „słabymi, a sprzedają”.
+- **Kalendarz sezonowy** (`kdp/season.py`): `run` dokłada frazy świąt, które wypadają za 30–90 dni
+  (na tyle trzeba wydać przed szczytem). Podgląd: `kdp_agent.py season` albo `/sezon` w Telegramie.
+- **Listy Amazona** (`kdp/trending.py`): `run` czyta New Releases, Movers & Shakers i Best Sellers
+  (dział Books), wybiera tytuły low-content i robi z nich frazy bazowe (do 10 na przebieg).
+  Podkategorie dopisz w `trending.txt` (URL z przeglądarki, jeden na linię). Wyłączenie: `--no-extra`.
+- **Rynki**: `run.sh` bada domyślnie `us uk` (zmienna `RESEARCH_MARKETS`). Książka po angielsku i tak
+  sprzedaje się w UK, a konkurencja jest tam mniejsza. Obserwacja nisz i Twoich książek dalej
+  używa `MARKETS`.
+- **Sygnał sprzedaży** w obserwacji nisz liczy też BSR stale odpowiadający ≥1 szt./dzień – wcześniej
+  bestsellery bez spadków BSR wypadały jak martwe.
+
+## Okładka kontra konkurencja
+
+Przed publikacją każdej okładki:
+
+```bash
+./venv/bin/python tools/cover_lineup.py --keyword "fraza główna" --cover books/<książka>/output/<front>.png
+```
+
+Wynik `reports/lineup_<fraza>.png`: nasza okładka w czerwonej ramce obok top 10 wyników, w rozmiarze
+desktop (~218 px) i telefon (~110 px). Bez dostępu do Amazona: `--competitors plik1.jpg plik2.jpg …`.
+
 ## Twoje książki (watch.txt)
 
 `watch.txt` – Twoje opublikowane książki, jedna na linię: `ASIN nazwa` (wzór: `watch.example.txt`).
@@ -164,7 +193,10 @@ kdp/markets.py    rynki (domena, marketplace id, mnożnik sprzedaży)
 kdp/http.py       pobieranie: cache, opóźnienia, retry, CAPTCHA, proxy
 kdp/discover.py   autocomplete / alphabet soup
 kdp/parse.py      parsery SERP i stron produktów
-kdp/score.py      BSR -> sprzedaż, ocena niszy
+kdp/score.py      BSR -> sprzedaż, tantiema, ocena niszy
+kdp/season.py     kalendarz świąt i sezonów
+kdp/trending.py   nowe tematy z list Amazona (New Releases, Movers & Shakers)
+tools/cover_lineup.py  okładka obok top 10 konkurencji
 kdp/analyze.py    analiza jednej frazy
 kdp/llm.py        warstwa Claude (wnioski + nowe seedy)
 kdp/report.py     HTML/CSV/JSON
