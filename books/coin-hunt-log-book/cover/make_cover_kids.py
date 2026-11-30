@@ -57,6 +57,12 @@ def defs():
              '<stop offset="1" stop-color="#bfefff" stop-opacity=".10"/></radialGradient>')
     g.append('<linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/>'
              '<stop offset="1" stop-color="#c81d2b"/></linearGradient>')
+    g.append('<linearGradient id="parch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e9c4"/>'
+             '<stop offset="1" stop-color="#eccf92"/></linearGradient>')
+    g.append('<radialGradient id="burn" cx="50%" cy="50%" r="72%"><stop offset=".6" stop-color="#7a4a12" stop-opacity="0"/>'
+             '<stop offset="1" stop-color="#6b3c0c" stop-opacity=".55"/></radialGradient>')
+    g.append('<radialGradient id="night" cx="50%" cy="62%" r="75%"><stop offset="0" stop-color="#27508f"/>'
+             '<stop offset="1" stop-color="#0b1633"/></radialGradient>')
     return "<defs>" + "".join(g) + "</defs>"
 
 
@@ -107,13 +113,13 @@ def sparkle(x, y, s, col="#fff"):
             f'Q{x - s * .14},{y + s * .14} {x - s},{y} Q{x - s * .14},{y - s * .14} {x},{y - s} Z" fill="{col}"/>')
 
 
-def chunky(text, x, y, size, fill, depth=7, anchor="middle", stroke=None, sw=None, font="Lucky", spacing=0):
+def chunky(text, x, y, size, fill, depth=7, anchor="middle", stroke=None, sw=None, font="Lucky", spacing=0, ext=None):
     stroke = stroke or NAVY
     sw = sw or size * 0.16
     common = f'x="{x}" y="{y}" text-anchor="{anchor}" font-family="{font}" font-size="{size}" letter-spacing="{spacing}"'
     out = []
     for d in range(depth, 0, -1):       # wytłoczenie 3D
-        out.append(f'<text {common} transform="translate({d * .55:.2f},{d:.2f})" fill="{NAVY2}" stroke="{NAVY2}" '
+        out.append(f'<text {common} transform="translate({d * .55:.2f},{d:.2f})" fill="{ext or NAVY2}" stroke="{ext or NAVY2}" '
                    f'stroke-width="{sw:.1f}" stroke-linejoin="round">{text}</text>')
     out.append(f'<text {common} fill="{fill}" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linejoin="round" paint-order="stroke">{text}</text>')
     # połysk na górze liter
@@ -202,7 +208,7 @@ def chest(cx, base, w, rnd):
     return "".join(s)
 
 
-def magnifier(cx, cy, r, hx, hy):
+def magnifier(cx, cy, r, hx, hy, metal="silver", ink="#59636e"):
     a = math.atan2(hy - cy, hx - cx)
     sx, sy = cx + math.cos(a) * r * 1.05, cy + math.sin(a) * r * 1.05
     s = [f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{hx}" y2="{hy}" stroke="{NAVY}" stroke-width="34" stroke-linecap="round"/>',
@@ -211,12 +217,12 @@ def magnifier(cx, cy, r, hx, hy):
          f'<clipPath id="lensclip"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>',
          f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#dff6ff"/>',
          f'<g clip-path="url(#lensclip)">',
-         coin_face(cx + r * .05, cy + r * .05, r * 0.86, "silver", rot=-8),
+         coin_face(cx + r * .05, cy + r * .05, r * 0.86, metal, rot=-8),
          # powiększony znak mennicy i data
          f'<text x="{cx + r * .02:.1f}" y="{cy - r * .02:.1f}" text-anchor="middle" font-family="Lucky" font-size="{r * .30:.1f}" '
-         f'fill="#59636e" transform="rotate(-8 {cx} {cy})">LIBERTY</text>',
+         f'fill="{ink}" transform="rotate(-8 {cx} {cy})">LIBERTY</text>',
          f'<text x="{cx + r * .05:.1f}" y="{cy + r * .38:.1f}" text-anchor="middle" font-family="Lucky" font-size="{r * .26:.1f}" '
-         f'fill="#59636e" transform="rotate(-8 {cx} {cy})">1776 ~ 2026</text>',
+         f'fill="{ink}" transform="rotate(-8 {cx} {cy})">1776 ~ 2026</text>',
          f'<circle cx="{cx + r * .36:.1f}" cy="{cy + r * .62:.1f}" r="{r * .15:.1f}" fill="none" stroke="{RED}" stroke-width="4"/>',
          f'<text x="{cx + r * .36:.1f}" y="{cy + r * .69:.1f}" text-anchor="middle" font-family="Lucky" font-size="{r * .2:.1f}" '
          f'fill="{NAVY}">D</text>',
@@ -277,6 +283,122 @@ def front(fx, spine_w, rnd):
     return "".join(s)
 
 
+
+# --- warianty (skill graphic-designer: 3 kierunki, 1 kolor dominujący + 1 akcent, max 2 kroje) -------------
+SAFE = 36   # lewy margines tekstu od krawędzi cięcia (pt)
+
+
+def x_mark(x, y, s, col=RED):
+    return (f'<path d="M{x - s},{y - s * .8} L{x + s},{y + s * .8} M{x + s},{y - s * .8} L{x - s},{y + s * .8}" '
+            f'stroke="{NAVY}" stroke-width="{s * .55:.1f}" stroke-linecap="round"/>'
+            f'<path d="M{x - s},{y - s * .8} L{x + s},{y + s * .8} M{x + s},{y - s * .8} L{x - s},{y + s * .8}" '
+            f'stroke="{col}" stroke-width="{s * .36:.1f}" stroke-linecap="round"/>')
+
+
+def compass(cx, cy, r):
+    s = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#f8e9c4" stroke="{NAVY}" stroke-width="3"/>',
+         f'<circle cx="{cx}" cy="{cy}" r="{r * .8:.1f}" fill="none" stroke="{NAVY}" stroke-width="1" stroke-dasharray="2 3"/>']
+    for k in range(4):
+        a = k * math.pi / 2
+        tip = (cx + math.cos(a - math.pi / 2) * r * .95, cy + math.sin(a - math.pi / 2) * r * .95)
+        l = (cx + math.cos(a - math.pi) * r * .18, cy + math.sin(a - math.pi) * r * .18)
+        rr = (cx + math.cos(a) * r * .18, cy + math.sin(a) * r * .18)
+        col = RED if k == 0 else NAVY
+        s.append(f'<path d="M{tip[0]:.1f},{tip[1]:.1f} L{l[0]:.1f},{l[1]:.1f} L{cx},{cy} Z" fill="{col}"/>'
+                 f'<path d="M{tip[0]:.1f},{tip[1]:.1f} L{rr[0]:.1f},{rr[1]:.1f} L{cx},{cy} Z" fill="{col}" opacity=".7"/>')
+    s.append(f'<text x="{cx}" y="{cy - r - 6}" text-anchor="middle" font-family="Lucky" font-size="{r * .38:.1f}" fill="{NAVY}">N</text>')
+    return "".join(s)
+
+
+def front_map(fx, spine_w, rnd):
+    W, H = TRIM_W * 72 + 9, TRIM_H * 72 + 18
+    x0, xl = fx, fx + SAFE + 4
+    s = [f'<rect x="{x0 - 2}" y="0" width="{W + 4}" height="{H}" fill="url(#parch)"/>']
+    for k in range(0, int(W), 36):
+        s.append(f'<line x1="{x0 + k}" y1="0" x2="{x0 + k}" y2="{H}" stroke="#c49a52" stroke-width=".7" opacity=".35"/>')
+    for k in range(0, int(H), 36):
+        s.append(f'<line x1="{x0}" y1="{k}" x2="{x0 + W}" y2="{k}" stroke="#c49a52" stroke-width=".7" opacity=".35"/>')
+    s.append(f'<rect x="{x0 - 2}" y="0" width="{W + 4}" height="{H}" fill="url(#burn)"/>')
+    s.append(chunky("COIN", xl, 160, 142, RED, depth=8, anchor="start", spacing=3, ext="#5a2a0a"))
+    s.append(chunky("COLLECTING", xl, 252, 80, RED, depth=6, anchor="start", ext="#5a2a0a"))
+    s.append(f'<text x="{xl + 2}" y="{312}" font-family="Lucky" font-size="46" fill="{NAVY}" letter-spacing="2">TREASURE HUNT</text>')
+    s.append(f'<text x="{xl + 2}" y="{360}" font-family="Baloo" font-size="40" fill="{NAVY}">for Kids</text>')
+    s.append(badge(x0 + 520, 118, 54, [("50", 31), ("CHALLENGES", 11), ("INSIDE!", 11)], fill=NAVY))
+    # szlak skarbu
+    path = (f"M{x0 + 70},{470} C{x0 + 170},{420} {x0 + 230},{520} {x0 + 170},{590} "
+            f"S{x0 + 150},{730} {x0 + 230},{715} S{x0 + 290},{690} {x0 + 305},{700}")
+    s.append(f'<path d="{path}" fill="none" stroke="{RED}" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>')
+    s.append(compass(x0 + 90, 600, 44))
+    for (dx, y, r, m) in [(150, 448, 12, "gold"), (215, 525, 10, "copper"), (128, 672, 13, "silver"), (262, 668, 11, "gold")]:
+        s.append(coin_face(x0 + dx, y, r, m, rot=rnd.uniform(-20, 20)))
+    s.append(chest(x0 + 465, 715, 230, rnd))
+    s.append(x_mark(x0 + 318, 706, 17))
+    for (dx, dy, sz) in [(395, 470, 12), (545, 500, 9), (470, 445, 7)]:
+        s.append(sparkle(x0 + dx, dy, sz, "#fff6c2"))
+    s.append(f'<text x="{xl}" y="{H - 34}" font-family="BalooB" font-size="14" fill="{NAVY}" letter-spacing="1">'
+             f'MINT MARKS  •  QUARTER CHECKLISTS  •  COIN LOG  •  NEW 2026 COINS</text>')
+    return "".join(s)
+
+
+def front_detective(fx, spine_w, rnd):
+    W, H = TRIM_W * 72 + 9, TRIM_H * 72 + 18
+    x0 = fx
+    cx = x0 + 306
+    s = [f'<rect x="{x0 - 2}" y="0" width="{W + 4}" height="{H}" fill="url(#night)"/>']
+    for _ in range(46):
+        s.append(sparkle(x0 + rnd.uniform(10, 610), rnd.uniform(20, 800), rnd.uniform(1.5, 4.5), "#cfe3ff"))
+    s.append(f'<circle cx="{cx - 16}" cy="585" r="230" fill="url(#glow)" opacity=".45"/>')
+    s.append(chunky("COIN", cx, 158, 146, SUN, depth=9, spacing=4))
+    s.append(chunky("COLLECTING", cx, 250, 88, SUN, depth=7))
+    s.append(f'<text x="{cx}" y="{306}" text-anchor="middle" font-family="Lucky" font-size="44" fill="{WHITE}" letter-spacing="3">TREASURE HUNT</text>')
+    s.append(f'<text x="{cx}" y="{350}" text-anchor="middle" font-family="Baloo" font-size="36" fill="{SUN}">for Kids</text>')
+    for (dx, y, r, m) in [(-232, 742, 22, "copper"), (-190, 768, 16, "silver"), (-262, 690, 13, "gold")]:
+        s.append(coin_face(cx + dx, y, r, m, rot=rnd.uniform(-20, 20)))
+    s.append(magnifier(cx - 16, 585, 160, cx + 238, 806, metal="gold", ink="#8a5a06"))
+    s.append(badge(x0 + 74, 440, 50, [("50", 29), ("CHALLENGES", 10.5), ("INSIDE!", 10.5)]))
+    return "".join(s)
+
+
+def front_burst(fx, spine_w, rnd):
+    W, H = TRIM_W * 72 + 9, TRIM_H * 72 + 18
+    x0, xl = fx, fx + SAFE + 4
+    s = [rays(x0 + 470, 700, 30, 1000, "#ffd23f", "#ffc21a", rot=-math.pi / 2)]
+    s.append(chunky("COIN", xl, 160, 142, NAVY, depth=8, anchor="start", stroke=WHITE, spacing=3, ext="#c98a00"))
+    s.append(chunky("COLLECTING", xl, 252, 80, NAVY, depth=6, anchor="start", stroke=WHITE, ext="#c98a00"))
+    s.append(f'<rect x="{xl - 4}" y="{272}" width="{372}" height="{58}" rx="14" fill="{NAVY}"/>')
+    s.append(f'<text x="{xl + 14}" y="{316}" font-family="Lucky" font-size="42" fill="{WHITE}" letter-spacing="2">TREASURE HUNT</text>')
+    s.append(f'<text x="{xl + 2}" y="{378}" font-family="Baloo" font-size="40" fill="{NAVY}">for Kids</text>')
+    s.append(badge(x0 + 522, 118, 54, [("50", 31), ("CHALLENGES", 11), ("INSIDE!", 11)], fill=NAVY))
+    # fontanna monet (spirala) i wielka moneta
+    for (dx, y, r, m) in [(120, 470, 11, "copper"), (178, 432, 14, "gold"), (250, 418, 17, "silver"),
+                          (312, 450, 13, "gold"), (84, 532, 9, "gold"), (360, 405, 10, "copper")]:
+        s.append(coin_face(x0 + dx, y, r, m, rot=rnd.uniform(-25, 25)))
+    gx, gy, gr = x0 + 450, 720, 250
+    s.append(coin_face(gx, gy, gr, "silver", rot=-12))
+    s.append(f'<text x="{gx - 30}" y="{gy - 70}" text-anchor="middle" font-family="Lucky" font-size="58" fill="#59636e" '
+             f'transform="rotate(-12 {gx} {gy})">LIBERTY</text>')
+    s.append(f'<text x="{gx - 20}" y="{gy + 8}" text-anchor="middle" font-family="Lucky" font-size="44" fill="#59636e" '
+             f'transform="rotate(-12 {gx} {gy})">1776 ~ 2026</text>')
+    for (dx, dy, sz) in [(430, 440, 12), (520, 470, 8), (60, 450, 8)]:
+        s.append(sparkle(x0 + dx, dy, sz))
+    for i, t in enumerate(["MINT MARKS", "CHECKLISTS", "COIN LOG"]):
+        s.append(f'<text x="{xl}" y="{H - 72 + i * 19}" font-family="BalooB" font-size="15" fill="{NAVY}" letter-spacing="1">• {t}</text>')
+    return "".join(s)
+
+
+FRONTS = {"sunburst": front, "map": front_map, "detective": front_detective, "burst": front_burst}
+BACKS = {
+    "sunburst": {"bg": lambda W, H, cx: rays(cx, 120, 28, 900, "#1aa0b4", "#14879c", rot=-math.pi / 2)
+                 + f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vig)"/>', "h1": SUN, "h2": WHITE},
+    "map": {"bg": lambda W, H, cx: f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#parch)"/>'
+            f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#burn)"/>', "h1": RED, "h2": NAVY,
+            "ext": "#5a2a0a", "foot": NAVY},
+    "detective": {"bg": lambda W, H, cx: f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#night)"/>',
+                  "h1": SUN, "h2": WHITE},
+    "burst": {"bg": lambda W, H, cx: rays(cx, 120, 30, 1000, "#ffd23f", "#ffc21a", rot=-math.pi / 2),
+              "h1": NAVY, "h2": WHITE, "ext": "#c98a00", "foot": NAVY},
+}
+
 BLURB = ("Pocket change is full of hidden treasure: silver dimes, wheat pennies, rare W quarters and the brand-new "
          "1776 ~ 2026 coins. This book turns young collectors into real coin detectives!")
 BULLETS = ["50 coin hunt challenges with stars, ranks and a certificate",
@@ -297,13 +419,13 @@ def wrap_svg(text, max_chars):
     return out + [line]
 
 
-def back(rnd):
+def back(rnd, v="sunburst"):
     W, H = TRIM_W * 72 + 9, TRIM_H * 72 + 18
     cx = 9 + 306
-    s = [rays(cx, 120, 28, 900, "#1aa0b4", "#14879c", rot=-math.pi / 2),
-         f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vig)"/>']
-    s.append(chunky("Every coin has a story.", cx, 112, 38, SUN, depth=4, font="Lucky", sw=6))
-    s.append(chunky("Go find it!", cx, 160, 38, WHITE, depth=4, font="Lucky", sw=6))
+    pal = BACKS[v]
+    s = [pal["bg"](W, H, cx)]
+    s.append(chunky("Every coin has a story.", cx, 112, 38, pal["h1"], depth=4, font="Lucky", sw=6, ext=pal.get("ext")))
+    s.append(chunky("Go find it!", cx, 160, 38, pal["h2"], depth=4, font="Lucky", sw=6, ext=pal.get("ext")))
     # panel
     px, py, pw, ph = 9 + 45, 195, 522, 440
     s.append(f'<rect x="{px + 5}" y="{py + 8}" width="{pw}" height="{ph}" rx="26" fill="{NAVY2}" opacity=".55"/>')
@@ -325,12 +447,12 @@ def back(rnd):
     # monety dekoracyjne na dole
     for i, (dx, r, m) in enumerate([(-215, 30, "gold"), (-160, 22, "silver"), (-118, 17, "copper")]):
         s.append(coin_face(cx + dx, 712, r, m, rot=rnd.uniform(-20, 20)))
-    s.append(f'<text x="{9 + 54}" y="{H - 40}" font-family="Baloo" font-size="11" fill="{WHITE}" opacity=".85">'
+    s.append(f'<text x="{9 + 54}" y="{H - 40}" font-family="Baloo" font-size="11" fill="{pal.get("foot", WHITE)}" opacity=".85">'
              f'8.5 × 11 in  •  for young coin collectors ages 8-12</text>')
     return "".join(s)
 
 
-def svg(pages, seed):
+def svg(pages, seed, variant="sunburst"):
     spine = pages * 0.002252
     full_w = (BLEED + TRIM_W + spine + TRIM_W + BLEED) * 72
     full_h = (TRIM_H + 2 * BLEED) * 72
@@ -342,9 +464,9 @@ def svg(pages, seed):
     body = [defs(),
             f'<clipPath id="cback"><rect x="0" y="0" width="{fx - spine * 72:.2f}" height="{full_h}"/></clipPath>',
             f'<clipPath id="cfront"><rect x="{fx:.2f}" y="0" width="{full_w - fx:.2f}" height="{full_h}"/></clipPath>',
-            f'<g clip-path="url(#cback)">{back(rnd)}</g>',
+            f'<g clip-path="url(#cback)">{back(rnd, variant)}</g>',
             f'<rect x="{fx - spine * 72:.2f}" y="0" width="{spine * 72:.2f}" height="{full_h}" fill="{NAVY}"/>',
-            f'<g clip-path="url(#cfront)">{front(fx, spine * 72, rnd)}</g>']
+            f'<g clip-path="url(#cfront)">{FRONTS[variant](fx, spine * 72, rnd)}</g>']
     doc = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {full_w:.2f} {full_h:.2f}" '
            f'width="{full_w:.2f}" height="{full_h:.2f}"><style>{fonts}</style>{"".join(body)}</svg>')
     return doc, full_w, full_h, fx
@@ -366,8 +488,8 @@ def render(doc, w_pt, h_pt, out_png):
     tmp.unlink()
 
 
-def build(pages, seed, out, preview):
-    doc, w, h, fx = svg(pages, seed)
+def build(pages, seed, out, preview, variant="sunburst"):
+    doc, w, h, fx = svg(pages, seed, variant)
     png = out.with_name(out.stem + "_art.png")
     render(doc, w, h, png)
     jpg = png.with_suffix(".jpg")
@@ -393,9 +515,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pages", type=int, default=104)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--variant", default="sunburst", choices=sorted(FRONTS))
     a = ap.parse_args()
     o = BOOK / "output"
-    build(a.pages, a.seed, o / "coin-hunt-log-book_8.5x11_cover.pdf", o / "coin-hunt-log-book_8.5x11_cover_preview.png")
+    if a.variant == "sunburst":
+        build(a.pages, a.seed, o / "coin-hunt-log-book_8.5x11_cover.pdf", o / "coin-hunt-log-book_8.5x11_cover_preview.png")
+    else:   # warianty do porównania – nie nadpisują okładki do KDP
+        v = o / "variants"
+        v.mkdir(parents=True, exist_ok=True)
+        build(a.pages, a.seed, v / f"cover_{a.variant}.pdf", v / f"cover_{a.variant}_preview.png", a.variant)
 
 
 if __name__ == "__main__":
