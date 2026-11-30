@@ -10,7 +10,8 @@ z `/nisze` to kalendarz adwentowy z monetami (produkt fizyczny) – nie dla nas.
 ## Generowanie
 ```bash
 python make_interior.py                          # output/…_interior.pdf (104 strony)
-python cover/make_cover_kids.py --pages 104      # output/…_cover.pdf (17,4842 × 11,25", grzbiet 0,2342") – OKŁADKA DO KDP
+python cover/make_cover_kids.py --pages 104      # output/…_cover.pdf – OKŁADKA DO KDP: wariant „detective” (MAIN)
+python cover/make_cover_kids.py --variant map    # inne warianty → output/variants/ (sunburst, map, burst)
 # (stara wersja φ „Golden Hoard”: cover/make_cover_golden.py – nadpisuje ten sam plik, nie używać do KDP)
 python marketing/make_marketing.py               # output/marketing/ – A+, mockupy, piny
 python ../../series/golden-stitch/check_pdf.py output/coin-hunt-log-book_8.5x11_interior.pdf \
@@ -30,7 +31,15 @@ monety specjalne, centy 1959–2025; **dziennik znalezisk** 34 strony (680 wpis�
 (odciski awersu i rewersu); wymiany (2), coin roll hunts, lista marzeń, notatki, dyplom.
 Kroje: Fraunces + Atkinson Hyperlegible Next (OFL). Marginesy: grzbiet 0,625", reszta 0,5".
 
-**Okładka (od 30.11, decyzja Roberta: dopasować do konkurencji – ilustrowane okładki dziecięce):**
+**OKŁADKA DO KDP (wybór Roberta 30.11): „Detektyw z lupą”** (`--variant detective`, stała `MAIN`): granatowe nocne niebo
+z gwiazdkami, żółty wypukły tytuł, „TREASURE HUNT” biały, „for Kids” żółty, ogromna lupa ze złotą monetą „LIBERTY 1776 ~ 2026”
+i zaznaczonym znakiem D, czerwona odznaka „50 challenges inside!”. Tył w tym samym granacie.
+Warianty powstały wg skilla **graphic-designer** (3 kierunki, 1 kolor dominujący + 1 akcent, 2 kroje, squint test):
+`map` (mapa skarbów), `burst` (eksplozja monet), `sunburst` (pierwsza wersja). Porównanie: `output/variants/porownanie_okladek.png`.
+Ten sam środek z drugą okładką jako osobna książka = duplikat treści (ryzyko dla konta) – NIE wydajemy. Druga okładka → ewentualny tom 2
+z nową treścią (książka z treścią może być w serii KDP).
+
+**Pierwsza wersja ilustrowana (wariant `sunburst`):**
 `cover/make_cover_kids.py`, skill canvas-design, filozofia `cover/PHILOSOPHY.md` („Sunburst Hoard”).
 Promienie słońca w morskim turkusie, wypukły tytuł „COIN COLLECTING” (Luckiest Guy, żółty z granatowym konturem
 i wytłoczeniem 3D), czerwona wstęga „TREASURE HUNT”, „for Kids” (Baloo 2), otwarta skrzynia skarbów z kopcem monet,

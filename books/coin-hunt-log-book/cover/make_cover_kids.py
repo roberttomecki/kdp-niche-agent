@@ -386,6 +386,7 @@ def front_burst(fx, spine_w, rnd):
     return "".join(s)
 
 
+MAIN = "detective"   # wybór Roberta 30.11 – okładka do KDP
 FRONTS = {"sunburst": front, "map": front_map, "detective": front_detective, "burst": front_burst}
 BACKS = {
     "sunburst": {"bg": lambda W, H, cx: rays(cx, 120, 28, 900, "#1aa0b4", "#14879c", rot=-math.pi / 2)
@@ -515,11 +516,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pages", type=int, default=104)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--variant", default="sunburst", choices=sorted(FRONTS))
+    ap.add_argument("--variant", default=MAIN, choices=sorted(FRONTS))
     a = ap.parse_args()
     o = BOOK / "output"
-    if a.variant == "sunburst":
-        build(a.pages, a.seed, o / "coin-hunt-log-book_8.5x11_cover.pdf", o / "coin-hunt-log-book_8.5x11_cover_preview.png")
+    if a.variant == MAIN:
+        build(a.pages, a.seed, o / "coin-hunt-log-book_8.5x11_cover.pdf", o / "coin-hunt-log-book_8.5x11_cover_preview.png",
+              a.variant)
     else:   # warianty do porównania – nie nadpisują okładki do KDP
         v = o / "variants"
         v.mkdir(parents=True, exist_ok=True)
