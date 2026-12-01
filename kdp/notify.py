@@ -30,8 +30,14 @@ def send(text: str) -> bool:
             log.warning("Telegram: błąd %s %s", r.status_code, r.text[:200])
         return r.status_code == 200
     except requests.RequestException as e:
-        log.warning("Telegram: %s", e)
+        log.warning("Telegram: %s", safe(e))
         return False
+
+
+def safe(err) -> str:
+    """Treść błędu bez tokena bota (requests wkleja do błędu cały URL z tokenem, a log trafia do journala)."""
+    token = os.getenv("TELEGRAM_TOKEN")
+    return str(err).replace(token, "***") if token else str(err)
 
 
 def find_chat_id(token: str) -> str | None:
