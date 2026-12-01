@@ -55,6 +55,13 @@ def load_done(path: Path) -> dict[str, float]:
         return {}
 
 
+def mark_done(path: Path, kws: list[str]):
+    """Nie wybieraj tych nisz automatycznie przez DONE_DAYS (po obserwacji albo po /przestan)."""
+    hist = load_done(path)
+    hist.update({kw: time.time() for kw in kws})
+    _done_path(path).write_text(json.dumps(hist, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def load_manual(path: Path) -> list[str]:
     if not path.exists():
         return []
@@ -93,7 +100,8 @@ def remove_niche(path: Path, kw: str) -> str:
     if kw in auto:
         auto.pop(kw)
         save_auto(path, auto)
-        return f"Usunięte: „{kw}”."
+        mark_done(path, [kw])   # bez tego następny skan wybrałby ją ponownie
+        return f"Usunięte: „{kw}” (nie wróci automatycznie przez {DONE_DAYS} dni)."
     items = load_manual(path)
     if kw not in items:
         return f"Nie obserwuję „{kw}”."
@@ -256,9 +264,7 @@ def weekly_rotation(db, market: str, path: Path, watch: Path, fresh: bool = Fals
                 msg += _line(kw, niche_stats(db, market, n, auto[kw] - 3600))
             auto.pop(kw)
         msg.append("Żeby obserwować dalej na stałe: /obserwuj fraza")
-        hist = load_done(path)
-        hist.update({kw: now for kw in done})
-        _done_path(path).write_text(json.dumps(hist, ensure_ascii=False, indent=1), encoding="utf-8")
+        mark_done(path, done)
     save_auto(path, auto)
     new = pick_candidates(db, market, path, watch)
     for kw in new:
