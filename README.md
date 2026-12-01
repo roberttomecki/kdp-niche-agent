@@ -78,8 +78,9 @@ Na rynkach DE/FR/IT/ES seedy wpisuj w języku rynku (`dankbarkeitstagebuch`, `ca
   dowód, że nowa pozycja wejdzie; podbija ocenę razem ze „słabymi, a sprzedają”.
 - **Kalendarz sezonowy** (`kdp/season.py`): `run` dokłada frazy świąt, które wypadają za 30–90 dni
   (na tyle trzeba wydać przed szczytem). Podgląd: `kdp_agent.py season` albo `/sezon` w Telegramie.
-- **Listy Amazona** (`kdp/trending.py`): `run` czyta New Releases, Movers & Shakers i Best Sellers
-  (dział Books), wybiera tytuły low-content i robi z nich frazy bazowe (do 10 na przebieg).
+- **Listy Amazona** (`kdp/trending.py`): `run` czyta New Releases i Best Sellers (na US także podkategorie
+  z notesami: Crafts, Self-Help, Humor & Entertainment, Children's, Health, Business, Reference), wybiera
+  tytuły low-content i robi z nich frazy bazowe (do 10 na przebieg).
   Podkategorie dopisz w `trending.txt` (URL z przeglądarki, jeden na linię). Wyłączenie: `--no-extra`.
 - **Rynki**: `run.sh` bada domyślnie `us uk` (zmienna `RESEARCH_MARKETS`). Książka po angielsku i tak
   sprzedaje się w UK, a konkurencja jest tam mniejsza. Obserwacja nisz i Twoich książek dalej
@@ -195,7 +196,7 @@ kdp/discover.py   autocomplete / alphabet soup
 kdp/parse.py      parsery SERP i stron produktów
 kdp/score.py      BSR -> sprzedaż, tantiema, ocena niszy
 kdp/season.py     kalendarz świąt i sezonów
-kdp/trending.py   nowe tematy z list Amazona (New Releases, Movers & Shakers)
+kdp/trending.py   nowe tematy z list Amazona (New Releases, Best Sellers, podkategorie)
 tools/cover_lineup.py  okładka obok top 10 konkurencji
 kdp/analyze.py    analiza jednej frazy
 kdp/llm.py        warstwa Claude (wnioski + nowe seedy)
