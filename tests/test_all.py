@@ -313,3 +313,12 @@ def test_db_two_processes_do_not_lock():
         a.save_product("us", "B0X", {"bsr": 1})            # bez commit(), jak w analyze_keyword
         b.cache_put("k", "v")                              # wcześniej: sqlite3.OperationalError: database is locked
         assert b.get_product("us", "B0X", 1)["bsr"] == 1 and a.cache_get("k", 1) == "v"
+
+
+def test_removed_auto_niche_not_picked_again():
+    from kdp import nichewatch as nw
+    with tempfile.TemporaryDirectory() as d:
+        w = Path(d) / "nisze.txt"
+        nw.save_auto(w, {"mazes for kids hana": 1.0})
+        assert "nie wróci" in nw.remove_niche(w, "mazes for kids hana")
+        assert "mazes for kids hana" in nw.load_done(w) and nw.load_auto(w) == {}
