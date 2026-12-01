@@ -322,3 +322,12 @@ def test_removed_auto_niche_not_picked_again():
         nw.save_auto(w, {"mazes for kids hana": 1.0})
         assert "nie wróci" in nw.remove_niche(w, "mazes for kids hana")
         assert "mazes for kids hana" in nw.load_done(w) and nw.load_auto(w) == {}
+
+
+def test_trending_list_urls():
+    from kdp.markets import get_market
+    from kdp.trending import list_urls
+    us, uk = list_urls(get_market("us")), list_urls(get_market("uk"))
+    assert "https://www.amazon.com/gp/new-releases/books/48" in us and "https://www.amazon.com/gp/bestsellers/books/4736" in us
+    assert not any("movers" in u for u in us + uk)
+    assert uk == ["https://www.amazon.co.uk/gp/new-releases/books/", "https://www.amazon.co.uk/gp/bestsellers/books/"]
