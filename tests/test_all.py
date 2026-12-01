@@ -296,3 +296,10 @@ def test_cover_lineup():
     out = lineup(ours, rivals, ["a", "b", "c"])
     assert out.height > 218 + 110 and out.width > 4 * 100
     assert out.getpixel((20 + 5, 24 + 100)) != (255, 255, 255)        # nasza okładka na pierwszym miejscu
+
+
+def test_telegram_errors_hide_token(monkeypatch):
+    from kdp.notify import safe
+    monkeypatch.setenv("TELEGRAM_TOKEN", "123:SECRET")
+    assert safe("502 for url: https://api.telegram.org/bot123:SECRET/getUpdates") == \
+        "502 for url: https://api.telegram.org/bot***/getUpdates"

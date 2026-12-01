@@ -180,7 +180,7 @@ class Bot:
             import json
             _api("setMyCommands", commands=json.dumps([{"command": c, "description": d} for c, d in COMMANDS]))
         except requests.RequestException as e:
-            log.warning("setMyCommands: %s", e)
+            log.warning("setMyCommands: %s", notify.safe(e))
         log.info("Bot działa – czekam na komendy.")
         offset = None
         while True:
@@ -190,7 +190,7 @@ class Bot:
                     params["offset"] = offset
                 updates = _api("getUpdates", **params) or []
             except requests.RequestException as e:
-                log.warning("Telegram: %s – ponawiam za 10 s", e)
+                log.warning("Telegram: %s – ponawiam za 10 s", notify.safe(e))
                 time.sleep(10)
                 continue
             for upd in updates:
