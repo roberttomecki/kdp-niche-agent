@@ -303,3 +303,13 @@ def test_telegram_errors_hide_token(monkeypatch):
     monkeypatch.setenv("TELEGRAM_TOKEN", "123:SECRET")
     assert safe("502 for url: https://api.telegram.org/bot123:SECRET/getUpdates") == \
         "502 for url: https://api.telegram.org/bot***/getUpdates"
+
+
+def test_db_two_processes_do_not_lock():
+    # skan i track.sh z crona piszą równocześnie – niezatwierdzony zapis jednego blokował drugi
+    with tempfile.TemporaryDirectory() as d:
+        a, b = DB(Path(d) / "t.sqlite"), DB(Path(d) / "t.sqlite")
+        b.c.execute("PRAGMA busy_timeout=1000")
+        a.save_product("us", "B0X", {"bsr": 1})            # bez commit(), jak w analyze_keyword
+        b.cache_put("k", "v")                              # wcześniej: sqlite3.OperationalError: database is locked
+        assert b.get_product("us", "B0X", 1)["bsr"] == 1 and a.cache_get("k", 1) == "v"

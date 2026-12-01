@@ -26,7 +26,11 @@ CREATE TABLE IF NOT EXISTS niches (
 
 class DB:
     def __init__(self, path: Path):
-        self.c = sqlite3.connect(path)
+        # Skan, codzienny track (cron) i bot piszą do tej samej bazy. Autocommit zwalnia blokadę po każdym
+        # zapisie (wcześniej trzymana przez czas pobierania stron z Amazona), WAL nie blokuje czytelników,
+        # a timeout każe drugiemu procesowi poczekać zamiast paść z „database is locked”.
+        self.c = sqlite3.connect(path, timeout=120, isolation_level=None)
+        self.c.execute("PRAGMA journal_mode=WAL")
         self.c.executescript(SCHEMA)
 
     # cache
