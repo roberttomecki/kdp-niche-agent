@@ -1,0 +1,57 @@
+# Tematy obrazków (jeden na linię). gen_images.py zapisuje art/src/<temat>.png i pomija istniejące.
+# --- dom i przytulność
+a sleeping cat curled up in a ball
+a glowing lantern with a candle
+a teapot with a teacup
+a cozy knitted sweater
+a stack of books with a candle
+a potted plant with flowers
+a rocking chair with a blanket
+a fireplace with a crackling fire
+a ball of yarn with knitting needles
+a vintage radio
+a jar of homemade jam
+a houseplant in a cute pot
+# --- jedzenie
+a slice of pie with whipped cream
+a stack of pancakes with syrup
+a cupcake with sprinkles
+a gingerbread man cookie
+a jar of honey with a bee
+a croissant and coffee cup
+a bowl of soup with steam
+a donut with pink icing
+# --- jesień
+a stack of pumpkins with autumn leaves
+a hedgehog holding an apple
+an acorn with oak leaves
+a basket of apples
+a scarecrow
+a fox curled up sleeping
+a mushroom house
+an owl on a branch
+# --- zima i święta
+a snowman with a scarf
+a gingerbread house
+a snow globe with a little house
+a decorated christmas tree
+a pair of mittens
+a penguin wearing a hat
+a reindeer with a red nose
+a cup of tea with a candy cane
+# --- zwierzęta
+a sleeping puppy
+a bunny with a carrot
+a red panda
+a sloth hanging on a branch
+a bear holding a mug
+a squirrel with a nut
+a duck in rain boots
+a ladybug on a leaf
+# --- przyroda i miejsca
+a hot air balloon
+a lighthouse
+a cottage with a smoking chimney
+a camping tent with a campfire
+a bicycle with a flower basket
+a rainbow with clouds

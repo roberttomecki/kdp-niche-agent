@@ -331,3 +331,14 @@ def test_trending_list_urls():
     assert "https://www.amazon.com/gp/new-releases/books/48" in us and "https://www.amazon.com/gp/bestsellers/books/4736" in us
     assert not any("movers" in u for u in us + uk)
     assert uk == ["https://www.amazon.co.uk/gp/new-releases/books/", "https://www.amazon.co.uk/gp/bestsellers/books/"]
+
+
+def test_gemini_image_helpers():
+    import base64
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "books" / "dot-by-letter"))
+    from gen_images import extract_image, load_subjects, slug
+    assert slug("A cup of tea with a candy-cane!") == "a_cup_of_tea_with_a_candy_cane"
+    resp = {"candidates": [{"content": {"parts": [{"text": "ok"}, {"inlineData": {"data": base64.b64encode(b"PNG").decode()}}]}}]}
+    assert extract_image(resp) == b"PNG" and extract_image({"candidates": []}) is None
+    subj = load_subjects(Path(__file__).resolve().parents[1] / "books" / "dot-by-letter" / "subjects.txt")
+    assert len(subj) == 50 and len({slug(s) for s in subj}) == 50
