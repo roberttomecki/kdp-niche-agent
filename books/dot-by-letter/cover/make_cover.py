@@ -114,39 +114,41 @@ def badge(dr, cx, cy, r, lines, fill, ink="black"):
         y += px(s) * 1.05
 
 
-def build(pages: int, out_pdf: Path, preview: Path, author: str):
-    spine = pages * 0.002252
-    full_w, full_h = 2 * BLEED + 2 * TRIM_W + spine, TRIM_H + 2 * BLEED
+def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | None = None,
+          edge_x: float = BLEED, edge_y: float = BLEED, panel_w: float = TRIM_W, panel_h: float = TRIM_H):
+    """Paperback: domyślne wartości. Hardcover: edge_* = zawinięcie na tekturę, panel_* i spine z szablonu KDP."""
+    spine = pages * 0.002252 if spine is None else spine
+    full_w, full_h = 2 * edge_x + 2 * panel_w + spine, panel_h + 2 * edge_y
     im = Image.new("RGB", (px(full_w), px(full_h)), "black")
     dr = ImageDraw.Draw(im)
-    fx = BLEED + TRIM_W + spine                       # lewa krawędź przodu (po przycięciu)
-    fcx = px(fx + TRIM_W / 2)
+    fx = edge_x + panel_w + spine                       # lewa krawędź przodu (po przycięciu)
+    fcx = px(fx + panel_w / 2)
 
     # --- przód
     title = dot_text("COZY", 2.0)
-    im.paste(title, (fcx - title.width // 2, px(BLEED + 0.55)), title)
-    dr.text((fcx, px(BLEED + 2.95)), "DOT BY LETTER", font=font(XB, 0.78), fill="white", anchor="mm")
-    dr.text((fcx, px(BLEED + 3.6)), "COLORING BOOK FOR ADULTS", font=font(BOLD, 0.3), fill=PALETTE["Light Yellow"],
+    im.paste(title, (fcx - title.width // 2, px(edge_y + 0.55)), title)
+    dr.text((fcx, px(edge_y + 2.95)), "DOT BY LETTER", font=font(XB, 0.78), fill="white", anchor="mm")
+    dr.text((fcx, px(edge_y + 3.6)), "COLORING BOOK FOR ADULTS", font=font(BOLD, 0.3), fill=PALETTE["Light Yellow"],
             anchor="mm")
     pic = dot_picture(FRONT_MAIN, 5.0)
-    im.paste(pic, (fcx - pic.width // 2, px(BLEED + 3.85)), pic)
+    im.paste(pic, (fcx - pic.width // 2, px(edge_y + 3.85)), pic)
     lens = magnifier(FRONT_MAIN, (0.5, 0.42), 11.0, 0.95)
-    im.paste(lens, (px(fx + TRIM_W - 0.45) - lens.width, px(BLEED + 4.1)), lens)
-    badge(dr, px(fx + 1.25), px(BLEED + 9.25), px(0.85), ["50", "HIDDEN", "PICTURES"], PALETTE["Yellow"])
-    badge(dr, px(fx + TRIM_W - 1.25), px(BLEED + 9.25), px(0.85), ["", "BLACK", "BACKGROUNDS"], PALETTE["Turquoise"])
-    dr.text((fcx, px(BLEED + TRIM_H - 0.6)), "Cute Animals · Cozy Treats · Seasonal Scenes · One-Sided Pages",
+    im.paste(lens, (px(fx + panel_w - 0.45) - lens.width, px(edge_y + 4.1)), lens)
+    badge(dr, px(fx + 1.25), px(edge_y + 9.25), px(0.85), ["50", "HIDDEN", "PICTURES"], PALETTE["Yellow"])
+    badge(dr, px(fx + panel_w - 1.25), px(edge_y + 9.25), px(0.85), ["", "BLACK", "BACKGROUNDS"], PALETTE["Turquoise"])
+    dr.text((fcx, px(edge_y + panel_h - 0.6)), "Cute Animals · Cozy Treats · Seasonal Scenes · One-Sided Pages",
             font=font(BOLD, 0.2), fill="white", anchor="mm")
 
     # --- tył
-    bx = BLEED
-    bcx = px(bx + TRIM_W / 2)
-    dr.text((bcx, px(BLEED + 0.85)), "Watch cozy pictures appear, dot by dot!", font=font(XB, 0.36), fill="white",
+    bx = edge_x
+    bcx = px(bx + panel_w / 2)
+    dr.text((bcx, px(edge_y + 0.85)), "Watch cozy pictures appear, dot by dot!", font=font(XB, 0.36), fill="white",
             anchor="mm")
     tw = 2.15
     for k, name in enumerate(BACK):
         t = dot_picture(name, tw)
         x = px(bx + 0.75 + (k % 3) * (tw + 0.35))
-        y = px(BLEED + 1.35 + (k // 3) * 3.0)
+        y = px(edge_y + 1.35 + (k // 3) * 3.0)
         im.paste(t, (x, y), t)
     blurb = ["Every dot has a letter. Color each letter with its color from the key,",
              "and a cute hidden picture slowly comes to life on the black page.",
@@ -156,22 +158,22 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str):
              "• Key on the facing page – bleed-through never touches a picture",
              "• Large 8.5 × 11 in pages, color test page included"]
     for k, line in enumerate(blurb):
-        dr.text((px(bx + 0.75), px(BLEED + 7.55 + k * 0.29)), line, font=font(REG, 0.19), fill="white")
+        dr.text((px(bx + 0.75), px(edge_y + 7.55 + k * 0.29)), line, font=font(REG, 0.19), fill="white")
     # KDP drukuje kod kreskowy w prawym dolnym rogu tyłu (ok. 2 × 1,2") – to pole zostaje puste
 
     # --- grzbiet (≥ 79 stron: tekst dozwolony, 0,0625" odstępu od krawędzi grzbietu)
     if pages >= 79:
-        sp = Image.new("RGBA", (px(TRIM_H - 1.0), px(spine - 0.125)), (0, 0, 0, 0))
+        sp = Image.new("RGBA", (px(panel_h - 1.0), px(spine - 0.125)), (0, 0, 0, 0))
         ImageDraw.Draw(sp).text((sp.width // 2, sp.height // 2), f"COZY DOT BY LETTER  ·  {author.upper()}",
                                 font=font(XB, (spine - 0.125) * 0.8), fill="white", anchor="mm")
         sp = sp.rotate(-90, expand=True)
-        im.paste(sp, (px(BLEED + TRIM_W + 0.0625), px(BLEED + 0.5)), sp)
+        im.paste(sp, (px(edge_x + panel_w + 0.0625), px(edge_y + 0.5)), sp)
 
     out_pdf.parent.mkdir(parents=True, exist_ok=True)
     im.save(out_pdf, "PDF", resolution=DPI)
-    front = im.crop((px(fx), px(BLEED), px(fx + TRIM_W), px(BLEED + TRIM_H)))
+    front = im.crop((px(fx), px(edge_y), px(fx + panel_w), px(edge_y + panel_h)))
     front.save(preview.with_name(preview.stem.replace("_preview", "_front") + ".png"))
-    front.resize((160, round(160 * TRIM_H / TRIM_W)), Image.LANCZOS).save(
+    front.resize((160, round(160 * panel_h / panel_w)), Image.LANCZOS).save(
         preview.with_name(preview.stem.replace("_preview", "_thumb160") + ".png"))
     im.resize((im.width // 4, im.height // 4), Image.LANCZOS).save(preview)
     print(f"{out_pdf}\n  okładka {full_w:.4f} × {full_h:.2f} in, grzbiet {spine:.4f} in")
@@ -181,9 +183,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pages", type=int, default=106)
     ap.add_argument("--author", default="Robert Tomecki")
+    ap.add_argument("--hardcover", nargs=5, type=float, metavar=("SPINE", "EDGE_X", "EDGE_Y", "PANEL_W", "PANEL_H"),
+                    help="wymiary z szablonu KDP dla twardej oprawy (cale)")
     a = ap.parse_args()
     out = BOOK / "output" / "dot-by-letter_8.5x11_cover.pdf"
-    build(a.pages, out, out.with_name("dot-by-letter_8.5x11_cover_preview.png"), a.author)
+    if a.hardcover:
+        sp, ex, ey, pw, ph = a.hardcover
+        out = out.with_name("dot-by-letter_8.5x11_hardcover_cover.pdf")
+        build(a.pages, out, out.with_name("dot-by-letter_8.5x11_hardcover_cover_preview.png"), a.author,
+              sp, ex, ey, pw, ph)
+    else:
+        build(a.pages, out, out.with_name("dot-by-letter_8.5x11_cover_preview.png"), a.author)
 
 
 if __name__ == "__main__":

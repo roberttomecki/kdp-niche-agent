@@ -96,7 +96,7 @@ def despeckle(names, pos):
     for k, (j, i) in enumerate(pos):
         nb = [names[at[q]] for q in neighbours(j, i) if q in at]
         if nb and names[k] not in nb:
-            out[k] = max(set(nb), key=nb.count)
+            out[k] = max(sorted(set(nb)), key=nb.count)   # sorted: ten sam wynik przy każdym uruchomieniu
     return out
 
 
@@ -127,7 +127,7 @@ def assign(dots, pos=None):
     names = [BG if k in bg else nearest(c) for k, (_, _, c) in enumerate(dots)]
     if pos:
         names = despeckle(names, pos)
-    counts = {n: names.count(n) for n in set(names) if n != BG}
+    counts = {n: names.count(n) for n in sorted(set(names)) if n != BG}
     keep = [n for n in sorted(counts, key=lambda n: -counts[n]) if counts[n] >= 4][:MAX_COLORS]
     names = [n if n == BG or n in keep else nearest(PALETTE[n], keep) for n in names]
     return names, {n: LETTERS[n] for n in set(names) if n != BG}

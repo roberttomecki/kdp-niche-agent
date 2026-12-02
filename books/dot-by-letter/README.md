@@ -1,5 +1,8 @@
 # Cozy Dot by Letter – 8,5 × 11" (KDP paperback) · książka 6
 
+**Status:** paperback wysłany do KDP 02.12.2026 (In review), **ISBN 9798148117339**, cena 9,99 $.
+Pliki wysłane do KDP = `output/dot-by-letter_8.5x11_interior.pdf` i `…_cover.pdf` z commita „układ jak u lidera”.
+
 **Nisza** (agent, raport 01.12.2026): *dot by letter coloring book for adults* – ocena 76 (najwyższa),
 5 słabych książek się sprzedaje, **8 nowych (< 1 rok) już sprzedaje**, mediana 16,5 opinii, tantiema ~3,15 $.
 Najlepsze nowości mają czarne tła i motyw „cozy” (Cozy Mystery Dot: 10.11.2026, 20 opinii, BSR 28 tys.).
@@ -16,6 +19,10 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
        --cover books/dot-by-letter/output/dot-by-letter_8.5x11_cover_front.png   # na VPS: porównanie z top 10
 ```
 
+- **Hardcover** (ten sam plik wnętrza, inna okładka): wymiary z oficjalnego kalkulatora KDP
+  (kdp.amazon.com/cover-calculator → Hardcover, B&W, white, 8.5 × 11, 106 stron), potem
+  `python cover/make_cover.py --pages 106 --hardcover GRZBIET ZAWINIĘCIE_X ZAWINIĘCIE_Y PANEL_W PANEL_H`
+  → `output/dot-by-letter_8.5x11_hardcover_cover.pdf`.
 - Obrazki: `subjects.txt` → `gen_images.py` (prompt: naturalne kolory, czarne tło, bez napisów) → `art/src/`.
 - `make_dots.py`: siatka plastra miodu 40 kolumn, obrazek na całą stronę (7,4 × 9,87", kropka ~4,0 mm),
   kolory przypisane do 22 typowych kolorów markerów ze **stałymi literami A–V dla całej książki**, maks. 12
