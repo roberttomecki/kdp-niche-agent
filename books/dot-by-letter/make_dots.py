@@ -98,11 +98,32 @@ def despeckle(names, pos):
     return out
 
 
+def background(dots, pos) -> set[int]:
+    """Tło = kolor brzegu obrazka i wszystko z nim połączone (model nie zawsze daje czarne tło),
+    plus prawie czarne dziury wewnątrz (np. otwór ucha kubka), gdy tło jest ciemne."""
+    at = {p: k for k, p in enumerate(pos)}
+    rows = max(j for j, _ in pos)
+    edge = [k for k, (j, i) in enumerate(pos) if j in (0, rows) or i == 0 or (j, i + 1) not in at]
+    bg = tuple(int(v) for v in np.median([dots[k][2] for k in edge], axis=0))
+    close = lambda k: _dist(dots[k][2], bg) < 90
+    seen, stack = set(), [k for k in edge if close(k)]
+    while stack:
+        k = stack.pop()
+        if k in seen:
+            continue
+        seen.add(k)
+        stack += [at[q] for q in neighbours(*pos[k]) if q in at and at[q] not in seen and close(at[q])]
+    if max(bg) < 60:
+        seen |= {k for k, d in enumerate(dots) if max(d[2]) < 45}
+    return seen
+
+
 def assign(dots, pos=None):
-    """Kolor każdej kropki → nazwa z palety; tło (prawie czarne) → BG_NAME; maks. MAX_COLORS kolorów."""
+    """Kolor każdej kropki → nazwa z palety; tło → BG_NAME; maks. MAX_COLORS kolorów."""
+    bg = background(dots, pos) if pos else {k for k, d in enumerate(dots) if max(d[2]) < 45}
     names = []
-    for _, _, c in dots:
-        names.append(BG_NAME if max(c) < 45 else nearest(c, [n for n in PALETTE if n != BG_NAME]))
+    for k, (_, _, c) in enumerate(dots):
+        names.append(BG_NAME if k in bg else nearest(c, [n for n in PALETTE if n != BG_NAME]))
     if pos:
         names = despeckle(names, pos)
     counts = {n: names.count(n) for n in set(names)}
