@@ -81,5 +81,8 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
 - **Bez serii** (low-content). Nie używać słów z tytułów konkurencji („Cozy Mystery”, „Whimsy Escape” itp.).
 
 **Po publikacji:** w Telegramie `/dodaj ASIN Cozy Dot by Letter`; Author Central – dodaj książkę.
+**A+ i piny:** `python books/dot-by-letter/marketing/make_marketing.py` → `output/marketing/` (nagłówek
+1940×1200, 3 kwadraty 1200, baner 1940×600, mockup okładki 2000, rozkładówka 2400×1600, 3 piny 1000×1500).
+Nie porównane z A+ konkurencji (brak dostępu do stron Amazona z sesji) – porównać po publikacji.
 **Do zrobienia:** zamówić egzemplarz próbny (proof) – sprawdzić papier przy mocnym czarnym zadruku,
-kropki 4 mm i markery; grafiki A+ i piny. (`output/sample/` to wczesna próbka starego układu.)
+kropki 4 mm i markery. (`output/sample/` to wczesna próbka starego układu.)
