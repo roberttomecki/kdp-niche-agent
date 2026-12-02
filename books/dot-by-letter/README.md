@@ -1,6 +1,7 @@
 # Cozy Dot by Letter – 8,5 × 11" (KDP paperback) · książka 6
 
 **Status:** paperback wysłany do KDP 02.12.2026 (In review), **ISBN 9798148117339**, cena 9,99 $.
+Hardcover 8,25 × 11: Print Previewer bez uwag 02.12.2026, **ISBN 9798148121794**.
 Pliki wysłane do KDP = `output/dot-by-letter_8.5x11_interior.pdf` i `…_cover.pdf` z commita „układ jak u lidera”.
 
 **Nisza** (agent, raport 01.12.2026): *dot by letter coloring book for adults* – ocena 76 (najwyższa),
