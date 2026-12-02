@@ -25,7 +25,7 @@ pdfmetrics.registerFont(TTFont("Atk", str(FONT)))
 IN = 72
 TRIM_W, TRIM_H, BLEED = 8.5, 11.0, 0.125
 PAGE_W, PAGE_H = TRIM_W + 2 * BLEED, TRIM_H + 2 * BLEED
-MARGIN, TOP, KEY_H = 0.55, 0.5, 1.35          # cale; KEY_H = pas na klucz pod obrazkiem
+MARGIN, TOP, KEY_H = 0.55, 0.5, 1.55          # cale; KEY_H = pas na klucz pod obrazkiem
 COLS = 40
 BG_NAME = "Dark Blue"                          # kolor dla kropek tła (na czarnej stronie)
 
@@ -169,7 +169,7 @@ def draw_pdf_page(c: canvas.Canvas, dots, names, letters, s, number: int):
         c.setFont("Atk", 11)
         c.drawString(cx + 0.18 * IN, cy - 4, name)
     c.setFont("Atk", 10)   # numer w prawym górnym rogu – na dole koliduje z 3. rzędem klucza
-    c.drawRightString((BLEED + TRIM_W - MARGIN) * IN, (BLEED + TRIM_H - 0.32) * IN, f"#{number}")
+    c.drawRightString((BLEED + TRIM_W - MARGIN) * IN, (BLEED + TRIM_H - 0.55) * IN, f"#{number}")
 
 
 def preview_png(dots, names, letters, s, path: Path, colored: bool, dpi: int = 100):
