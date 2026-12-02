@@ -19,10 +19,13 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
        --cover books/dot-by-letter/output/dot-by-letter_8.5x11_cover_front.png   # na VPS: porównanie z top 10
 ```
 
-- **Hardcover** (ten sam plik wnętrza, inna okładka): wymiary z oficjalnego kalkulatora KDP
-  (kdp.amazon.com/cover-calculator → Hardcover, B&W, white, 8.5 × 11, 106 stron), potem
-  `python cover/make_cover.py --pages 106 --hardcover GRZBIET ZAWINIĘCIE_X ZAWINIĘCIE_Y PANEL_W PANEL_H`
-  → `output/dot-by-letter_8.5x11_hardcover_cover.pdf`.
+- **Hardcover – format 8,25 × 11"** (KDP nie ma twardej oprawy 8,5 × 11), osobne wnętrze i okładka:
+  ```bash
+  DOT_TRIM_W=8.25 python make_interior.py --out output/dot-by-letter_8.25x11_hardcover_interior.pdf
+  python cover/make_cover.py --pages 106 --hardcover 0.428 0.591 0.5905 8.446 11.236
+  ```
+  Wymiary z kalkulatora KDP (02.12.2026, B&W, white, 106 str.): okładka 18,502 × 12,417", grzbiet 0,428",
+  zawinięcie 0,591", zawias 0,394", margines 0,125". Lewy badge odsunięty o zawias + margines.
 - Obrazki: `subjects.txt` → `gen_images.py` (prompt: naturalne kolory, czarne tło, bez napisów) → `art/src/`.
 - `make_dots.py`: siatka plastra miodu 40 kolumn, obrazek na całą stronę (7,4 × 9,87", kropka ~4,0 mm),
   kolory przypisane do 22 typowych kolorów markerów ze **stałymi literami A–V dla całej książki**, maks. 12

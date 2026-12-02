@@ -9,6 +9,7 @@ Każdy kolor obrazka trafia do najbliższego koloru z typowego zestawu markerów
 """
 import argparse
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,8 @@ FONT = ROOT / "tools" / "fonts" / "AtkinsonHyperlegibleNext-Bold.ttf"
 pdfmetrics.registerFont(TTFont("Atk", str(FONT)))
 
 IN = 72
-TRIM_W, TRIM_H, BLEED = 8.5, 11.0, 0.125
+# DOT_TRIM_W=8.25 – wersja hardcover (KDP nie ma twardej oprawy 8,5 × 11")
+TRIM_W, TRIM_H, BLEED = float(os.getenv("DOT_TRIM_W", "8.5")), 11.0, 0.125
 PAGE_W, PAGE_H = TRIM_W + 2 * BLEED, TRIM_H + 2 * BLEED
 MARGIN, TOP, KEY_H = 0.55, 0.5, 0.6           # cale; obrazek na całą prawą stronę, klucz na lewej
 COLS = 40

@@ -115,7 +115,8 @@ def badge(dr, cx, cy, r, lines, fill, ink="black"):
 
 
 def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | None = None,
-          edge_x: float = BLEED, edge_y: float = BLEED, panel_w: float = TRIM_W, panel_h: float = TRIM_H):
+          edge_x: float = BLEED, edge_y: float = BLEED, panel_w: float = TRIM_W, panel_h: float = TRIM_H,
+          hinge: float = 0.0, trim: str = "8.5 × 11"):
     """Paperback: domyślne wartości. Hardcover: edge_* = zawinięcie na tekturę, panel_* i spine z szablonu KDP."""
     spine = pages * 0.002252 if spine is None else spine
     full_w, full_h = 2 * edge_x + 2 * panel_w + spine, panel_h + 2 * edge_y
@@ -134,7 +135,7 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | 
     im.paste(pic, (fcx - pic.width // 2, px(edge_y + 3.85)), pic)
     lens = magnifier(FRONT_MAIN, (0.5, 0.42), 11.0, 0.95)
     im.paste(lens, (px(fx + panel_w - 0.45) - lens.width, px(edge_y + 4.1)), lens)
-    badge(dr, px(fx + 1.25), px(edge_y + 9.25), px(0.85), ["50", "HIDDEN", "PICTURES"], PALETTE["Yellow"])
+    badge(dr, px(fx + hinge + 1.25), px(edge_y + 9.25), px(0.85), ["50", "HIDDEN", "PICTURES"], PALETTE["Yellow"])
     badge(dr, px(fx + panel_w - 1.25), px(edge_y + 9.25), px(0.85), ["", "BLACK", "BACKGROUNDS"], PALETTE["Turquoise"])
     dr.text((fcx, px(edge_y + panel_h - 0.6)), "Cute Animals · Cozy Treats · Seasonal Scenes · One-Sided Pages",
             font=font(BOLD, 0.2), fill="white", anchor="mm")
@@ -156,7 +157,7 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | 
              "• Bright colors glow on black backgrounds – no background to color",
              "• Same letter = same color in the whole book",
              "• Key on the facing page – bleed-through never touches a picture",
-             "• Large 8.5 × 11 in pages, color test page included"]
+             f"• Large {trim} in pages, color test page included"]
     for k, line in enumerate(blurb):
         dr.text((px(bx + 0.75), px(edge_y + 7.55 + k * 0.29)), line, font=font(REG, 0.19), fill="white")
     # KDP drukuje kod kreskowy w prawym dolnym rogu tyłu (ok. 2 × 1,2") – to pole zostaje puste
@@ -184,14 +185,14 @@ def main():
     ap.add_argument("--pages", type=int, default=106)
     ap.add_argument("--author", default="Robert Tomecki")
     ap.add_argument("--hardcover", nargs=5, type=float, metavar=("SPINE", "EDGE_X", "EDGE_Y", "PANEL_W", "PANEL_H"),
-                    help="wymiary z szablonu KDP dla twardej oprawy (cale)")
+                    help="wymiary z kalkulatora KDP dla twardej oprawy (cale); 8,25×11, 106 str.: 0.428 0.591 0.5905 8.446 11.236 (= 18,502 × 12,417 z kalkulatora)")
     a = ap.parse_args()
     out = BOOK / "output" / "dot-by-letter_8.5x11_cover.pdf"
     if a.hardcover:
         sp, ex, ey, pw, ph = a.hardcover
-        out = out.with_name("dot-by-letter_8.5x11_hardcover_cover.pdf")
-        build(a.pages, out, out.with_name("dot-by-letter_8.5x11_hardcover_cover_preview.png"), a.author,
-              sp, ex, ey, pw, ph)
+        out = out.with_name("dot-by-letter_8.25x11_hardcover_cover.pdf")
+        build(a.pages, out, out.with_name("dot-by-letter_8.25x11_hardcover_cover_preview.png"), a.author,
+              sp, ex, ey, pw, ph, hinge=0.394 + 0.125, trim="8.25 × 11")   # zawias + margines z kalkulatora KDP
     else:
         build(a.pages, out, out.with_name("dot-by-letter_8.5x11_cover_preview.png"), a.author)
 
