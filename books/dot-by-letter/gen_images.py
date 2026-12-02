@@ -5,13 +5,12 @@
   python books/dot-by-letter/gen_images.py --only "a red panda" --redo   # jeden temat od nowa
 
 Zapis: art/src/<temat>.png. Istniejące pliki są pomijane, więc przerwany przebieg można wznowić.
-Model: GEMINI_IMAGE_MODEL (domyślnie gemini-3.1-flash-image-preview, ~0,067 $ za obrazek 1K).
+Model: GEMINI_IMAGE_MODEL (domyślnie gemini-3.1-flash-image, ~0,067 $ za obrazek 1K).
 """
 import argparse
 import base64
 import os
 import re
-import sys
 import time
 from pathlib import Path
 
@@ -53,13 +52,16 @@ def extract_image(resp: dict) -> bytes | None:
     return None
 
 
-def generate(subject: str, model: str, key: str) -> bytes:
+def generate(subject: str, model: str, key: str | None) -> bytes:
     body = {"contents": [{"parts": [{"text": PROMPT.format(subject=subject)}]}],
             "generationConfig": {"responseModalities": ["IMAGE"],
                                  "imageConfig": {"aspectRatio": "3:4", "imageSize": "1K"}}}
     for attempt in range(5):
-        r = requests.post(URL.format(model=model), json=body, timeout=180,
-                          headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+        # bez GEMINI_API_KEY nagłówek z kluczem dokłada proxy środowiska chmurowego (Network secrets)
+        headers = {"x-goog-api-key": key} if key else {}
+        r = requests.post(URL.format(model=model), json=body, timeout=180, headers=headers)
+        if r.status_code == 429 and "free_tier" in r.text:   # plan darmowy: limit 0 – ponawianie nic nie da
+            raise SystemExit("Gemini: plan darmowy nie generuje obrazków – włącz płatności w aistudio.google.com.")
         if r.status_code in (429, 500, 502, 503, 504):   # limit albo przeciążenie – poczekaj i ponów
             time.sleep(20 * (attempt + 1))
             continue
@@ -79,8 +81,8 @@ def main():
     ap.add_argument("--only", action="append", help="tylko ten temat (można wiele razy)")
     ap.add_argument("--redo", action="store_true", help="nadpisz istniejące pliki")
     a = ap.parse_args()
-    key = os.getenv("GEMINI_API_KEY") or sys.exit("Ustaw GEMINI_API_KEY (klucz z aistudio.google.com).")
-    model = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
+    key = os.getenv("GEMINI_API_KEY")   # puste = klucz z proxy (sesja w chmurze)
+    model = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     subjects = a.only or load_subjects(Path(a.subjects))
