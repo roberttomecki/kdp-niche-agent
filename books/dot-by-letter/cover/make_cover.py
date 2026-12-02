@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 BOOK = HERE.parent
 sys.path.insert(0, str(BOOK))
-from make_dots import BG_NAME, PALETTE, assign, dot_grid  # noqa: E402
+from make_dots import BG, PALETTE, assign, dot_grid  # noqa: E402
 
 FONTS = BOOK.parent.parent / "tools" / "fonts"
 XB, BOLD, REG = (str(FONTS / f"AtkinsonHyperlegibleNext-{w}.ttf") for w in ("ExtraBold", "Bold", "Regular"))
@@ -36,9 +36,8 @@ def font(path, size_in):
     return ImageFont.truetype(path, px(size_in))
 
 
-def dot_picture(name: str, width_in: float, reveal: float = 1.0, skip_bg: bool = False) -> Image.Image:
-    """Obrazek z kropek; kropki z x > reveal są białe z literą (niepokolorowane).
-    skip_bg: bez kropek tła – obrazek „wtapia się” w czarną okładkę zamiast granatowego prostokąta."""
+def dot_picture(name: str, width_in: float, reveal: float = 1.0) -> Image.Image:
+    """Obrazek z kropek (tło bez kropek); kropki z x > reveal są białe z literą (niepokolorowane)."""
     dots, s, pos = dot_grid(Image.open(BOOK / "art" / "src" / f"{name}.png"))
     names, letters = assign(dots, pos)
     rows = max(j for j, _ in pos) + 1
@@ -51,11 +50,12 @@ def dot_picture(name: str, width_in: float, reveal: float = 1.0, skip_bg: bool =
     f = ImageFont.truetype(BOLD, max(6, round(d * 0.6)))
     y0 = (h - rows * step * 0.866) / 2
     for (x, _, _), (j, _), n in zip(dots, pos, names):
+        if n == BG:          # tło bez kropek – jak we wnętrzu książki
+            continue
         cx, cy = x * w, y0 + (j + 0.5) * step * 0.866
         box = [cx - d / 2, cy - d / 2, cx + d / 2, cy + d / 2]
         if x <= reveal:
-            if not (skip_bg and n == BG_NAME):
-                dr.ellipse(box, fill=PALETTE[n])
+            dr.ellipse(box, fill=PALETTE[n])
         else:
             dr.ellipse(box, fill="white")
             dr.text((cx, cy), letters[n], fill="black", font=f, anchor="mm")
@@ -128,7 +128,7 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str):
     dr.text((fcx, px(BLEED + 2.95)), "DOT BY LETTER", font=font(XB, 0.78), fill="white", anchor="mm")
     dr.text((fcx, px(BLEED + 3.6)), "COLORING BOOK FOR ADULTS", font=font(BOLD, 0.3), fill=PALETTE["Light Yellow"],
             anchor="mm")
-    pic = dot_picture(FRONT_MAIN, 5.0, skip_bg=True)
+    pic = dot_picture(FRONT_MAIN, 5.0)
     im.paste(pic, (fcx - pic.width // 2, px(BLEED + 3.85)), pic)
     lens = magnifier(FRONT_MAIN, (0.5, 0.42), 11.0, 0.95)
     im.paste(lens, (px(fx + TRIM_W - 0.45) - lens.width, px(BLEED + 4.1)), lens)
@@ -151,8 +151,9 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str):
     blurb = ["Every dot has a letter. Color each letter with its color from the key,",
              "and a cute hidden picture slowly comes to life on the black page.",
              "", "• 50 cozy pictures: animals in scarves, sweet treats, autumn and winter",
-             "• Bright colors pop on black backgrounds",
-             "• One picture per sheet – black backs hide marker bleed-through",
+             "• Bright colors glow on black backgrounds – no background to color",
+             "• Same letter = same color in the whole book",
+             "• Key on the facing page – bleed-through never touches a picture",
              "• Large 8.5 × 11 in pages, color test page included"]
     for k, line in enumerate(blurb):
         dr.text((px(bx + 0.75), px(BLEED + 7.55 + k * 0.29)), line, font=font(REG, 0.19), fill="white")

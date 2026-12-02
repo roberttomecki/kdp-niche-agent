@@ -17,12 +17,13 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
 ```
 
 - Obrazki: `subjects.txt` → `gen_images.py` (prompt: naturalne kolory, czarne tło, bez napisów) → `art/src/`.
-- `make_dots.py`: siatka plastra miodu 40 kolumn (~2400 kropek, kropka ~3,6 mm, litera ~6 pt), kolory
-  przypisane do 22 typowych kolorów markerów, maks. 12 na obrazek, tło = kolor brzegu (połączony obszar),
-  czyszczenie pojedynczych kropek. Tło obrazka ma kropki „Dark Blue”, więc kształt jest niespodzianką.
+- `make_dots.py`: siatka plastra miodu 40 kolumn, obrazek na całą stronę (7,4 × 9,87", kropka ~4,0 mm),
+  kolory przypisane do 22 typowych kolorów markerów ze **stałymi literami A–V dla całej książki**, maks. 12
+  na obrazek, czyszczenie pojedynczych kropek. **Tło obrazka bez kropek** – zostaje czarne (kolor brzegu
+  i wszystko z nim połączone), kropki ma tylko obiekt. Układ wzorowany na liderze niszy (tył jego okładki, 02.12.2026).
 - **Wnętrze (106 stron, wszystko czarne na spad):** tytuł, prawa autorskie (z informacją o AI), jak kolorować,
-  strona testu kolorów (22 kolory × 8 kropek), 50 obrazków – każdy na prawej stronie, tył kartki czarny
-  (ukrywa przebicie markera), podziękowanie z prośbą o opinię. Kontrola: 0 elementów w strefie 0,375" od
+  główny klucz kolorów (A–V + linia na własny marker), test markerów (22 kolory × 8 kropek), 50 rozkładówek –
+  **lewa: klucz do obrazka, prawa: obrazek** (przebicie markera trafia w klucz), podziękowanie z prośbą o opinię. Kontrola: 0 elementów w strefie 0,375" od
   przycięcia, font Atkinson Hyperlegible osadzony.
 - **Okładka:** tytuł „COZY” z kolorowych kropek, jeż w pełni pokolorowany, lupa z kropkami i literami,
   etykiety „50 Hidden Pictures” i „Black Backgrounds”; tył – 6 pokolorowanych obrazków i lista zalet;
@@ -41,9 +42,10 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
   >
   > **Inside you will find:**
   > - 50 cozy hidden pictures: animals in warm scarves, sweet treats, autumn leaves, winter evenings and snug little houses
-  > - Bright colors that glow on black backgrounds
-  > - One picture per sheet – black backs hide marker bleed-through
-  > - A clear color key under every picture, using colors found in most marker sets
+  > - Bright colors that glow on black backgrounds – only the picture is colored, the background stays black
+  > - The same letter means the same color in every picture – set up your markers once
+  > - A clear color key on the facing page, using colors found in most marker sets
+  > - One picture per sheet – marker bleed-through only touches the key page, never a picture
   > - A color test page to try your markers before you start
   > - Large 8.5 × 11 inch pages
   >
@@ -67,5 +69,5 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
 - **Bez serii** (low-content). Nie używać słów z tytułów konkurencji („Cozy Mystery”, „Whimsy Escape” itp.).
 
 **Po publikacji:** w Telegramie `/dodaj ASIN Cozy Dot by Letter`; Author Central – dodaj książkę.
-**Do zrobienia:** wydrukować 1 stronę z `output/sample/pages.pdf` i pokolorować markerem (czy kropki 3,6 mm
-nie są za małe); grafiki A+ i piny.
+**Do zrobienia:** zamówić egzemplarz próbny (proof) – sprawdzić papier przy mocnym czarnym zadruku,
+kropki 4 mm i markery; grafiki A+ i piny. (`output/sample/` to wczesna próbka starego układu.)

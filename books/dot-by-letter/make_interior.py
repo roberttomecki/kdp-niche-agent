@@ -3,9 +3,10 @@
 
   python books/dot-by-letter/make_interior.py      # output/dot-by-letter_8.5x11_interior.pdf
 
-Układ: tytuł, prawa autorskie, jak kolorować, test kolorów, potem 50 obrazków – każdy na prawej
-stronie, a lewa (tył kartki) czarna, żeby przebicie markera nie psuło kolejnego obrazka; na końcu
-podziękowanie. Obrazki: art/src/*.png (kolejność przemieszana stałym ziarnem, żeby tematy się przeplatały).
+Układ (jak u lidera niszy): tytuł, prawa autorskie, jak kolorować, główny klucz kolorów (stałe litery
+A–V dla całej książki), test markerów, potem 50 rozkładówek – lewa: klucz do obrazka, prawa: obrazek na
+całą stronę (kropki tylko na obiekcie, tło czarne); przebicie markera trafia w klucz, nie w obrazek.
+Na końcu podziękowanie. Obrazki: art/src/*.png (kolejność przemieszana stałym ziarnem, żeby tematy się przeplatały).
 """
 import argparse
 import random
@@ -16,8 +17,8 @@ from reportlab.lib.colors import Color, black, white
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 
-from make_dots import (BLEED, IN, PAGE_H, PAGE_W, PALETTE, TRIM_H, TRIM_W, assign, dot_grid,
-                       draw_pdf_page)
+from make_dots import (BLEED, IN, LETTERS, PAGE_H, PAGE_W, TRIM_H, TRIM_W, assign, dot_grid,
+                       draw_key_page, draw_pdf_page)
 
 HERE = Path(__file__).resolve().parent
 TITLE = "Cozy Dot by Letter"
@@ -87,15 +88,16 @@ def how_to_page(c):
     bg(c)
     centered(c, 9.7, "How to Color", size=28)
     steps = [
-        ("1", "Every dot has a letter. The key under the picture tells you which color it is."),
-        ("2", "Color each dot with the color of its letter. Work one color at a time – it is faster."),
-        ("3", "Color the background dots too: a dark blue sky makes the picture glow."),
-        ("4", "Watch the hidden picture appear dot by dot!"),
+        ("1", "Every dot has a letter. Each letter is always the same color in the whole book – see the "
+              "Color Key on the next page."),
+        ("2", "The key for each picture is on the left page, the picture on the right page."),
+        ("3", "Color each dot with the color of its letter. Work one color at a time – it is faster."),
+        ("4", "The background stays black – no need to color it. Watch the picture glow!"),
     ]
     tips = ["Fine-tip markers, gel pens or colored pencils work best.",
-            "Test your colors on the next page before you start.",
-            "Pictures are printed on one side only. The black backs hide any bleed-through,",
-            "but a sheet of paper behind the page keeps the next picture safe.",
+            "Test your markers on the Color Test Page before you start.",
+            "Each picture has its own sheet. If your markers bleed through,",
+            "only the key page behind it gets marked – never the next picture.",
             "Use colors from the key or pick your own – there are no wrong colors!"]
     y = 8.6
     for num, text in steps:
@@ -116,27 +118,44 @@ def how_to_page(c):
     dot_row(c, 1.2)
 
 
+def letter_dot(c, x_in, y_in, letter, r=0.17):
+    c.setFillColor(white)
+    c.circle((BLEED + x_in) * IN, (BLEED + y_in) * IN, r * IN, stroke=0, fill=1)
+    c.setFillColor(black)
+    c.setFont("Atk", r * IN * 0.95)
+    c.drawCentredString((BLEED + x_in) * IN, (BLEED + y_in) * IN - r * IN * 0.33, letter)
+
+
+def master_key_page(c):
+    """Główny klucz: stała litera każdego koloru + linia na numer własnego markera."""
+    bg(c)
+    centered(c, 10.0, "Color Key", size=26)
+    centered(c, 9.6, "The same letters are used in every picture. Write your marker next to each color.",
+             size=11, col=GRAY)
+    for k, (name, letter) in enumerate(LETTERS.items()):
+        x, y = 1.0 + (k % 2) * 3.6, 8.9 - (k // 2) * 0.72
+        letter_dot(c, x, y, letter, 0.22)
+        c.setFillColor(white)
+        c.setFont("Atk", 14)
+        c.drawString((BLEED + x + 0.38) * IN, (BLEED + y - 0.07) * IN, name)
+        c.setStrokeColor(GRAY)
+        c.line((BLEED + x + 1.9) * IN, (BLEED + y - 0.12) * IN, (BLEED + x + 3.0) * IN, (BLEED + y - 0.12) * IN)
+
+
 def color_test_page(c):
     """Test markerów: każdy kolor z klucza i 8 pustych kropek do próby."""
     bg(c)
     centered(c, 10.2, "Color Test Page", size=24)
     centered(c, 9.85, "Try each marker here before you start.", size=11, col=GRAY)
-    names = list(PALETTE)
     col_w, row_h = 3.9, 0.78
-    for k, name in enumerate(names):
+    for k, (name, letter) in enumerate(LETTERS.items()):
         x = BLEED + 0.45 + (k % 2) * col_w
         y = BLEED + 9.25 - (k // 2) * row_h
         c.setFillColor(white)
         c.setFont("Atk", 11)
-        c.drawString(x * IN, y * IN, name)
+        c.drawString(x * IN, y * IN, f"{letter}  {name}")
         for d in range(8):
             c.circle((x + 0.12 + d * 0.42) * IN, (y - 0.3) * IN, 0.15 * IN, stroke=0, fill=1)
-
-
-def back_page(c):
-    bg(c)
-    centered(c, 0.6, "This page is black on purpose: it hides bleed-through from your markers.", size=8,
-             col=Color(0.35, 0.35, 0.35))
 
 
 def thanks_page(c):
@@ -152,23 +171,22 @@ def build(out: Path, author: str, year: int, images: list[Path]):
     c = canvas.Canvas(str(out), pagesize=(PAGE_W * IN, PAGE_H * IN))
     c.setTitle(f"{TITLE} – {SUBTITLE}")
     c.setAuthor(author)
+    # 5 stron wstępu, żeby klucz wypadał na lewej (parzystej), a obrazek na prawej (nieparzystej) stronie
     for page in (lambda: title_page(c, author), lambda: copyright_page(c, author, year),
-                 lambda: how_to_page(c), lambda: color_test_page(c)):
+                 lambda: how_to_page(c), lambda: master_key_page(c), lambda: color_test_page(c)):
         page()
         c.showPage()
     for n, f in enumerate(images, 1):
         dots, s, pos = dot_grid(Image.open(f))
         names, letters = assign(dots, pos)
-        draw_pdf_page(c, dots, names, letters, s, n)
+        draw_key_page(c, letters, n)
         c.showPage()
-        back_page(c)
+        draw_pdf_page(c, dots, names, letters, s, n)
         c.showPage()
     thanks_page(c)
     c.showPage()
-    back_page(c)
-    c.showPage()
     c.save()
-    pages = 4 + 2 * len(images) + 2
+    pages = 5 + 2 * len(images) + 1
     print(f"{out}: {pages} stron, {len(images)} obrazków")
     return pages
 

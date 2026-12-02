@@ -25,9 +25,9 @@ pdfmetrics.registerFont(TTFont("Atk", str(FONT)))
 IN = 72
 TRIM_W, TRIM_H, BLEED = 8.5, 11.0, 0.125
 PAGE_W, PAGE_H = TRIM_W + 2 * BLEED, TRIM_H + 2 * BLEED
-MARGIN, TOP, KEY_H = 0.55, 0.5, 1.55          # cale; KEY_H = pas na klucz pod obrazkiem
+MARGIN, TOP, KEY_H = 0.55, 0.5, 0.6           # cale; obrazek na całą prawą stronę, klucz na lewej
 COLS = 40
-BG_NAME = "Dark Blue"                          # kolor dla kropek tła (na czarnej stronie)
+BG = "BG"                                      # tło obrazka: bez kropek, zostaje czarne (jak u lidera niszy)
 
 # typowe kolory zestawów markerów (nazwy po angielsku – rynek US)
 PALETTE = {
@@ -39,6 +39,8 @@ PALETTE = {
     "Peach": (250, 205, 170), "White": (255, 255, 255), "Gray": (140, 140, 140),
 }
 MAX_COLORS = 12
+# stałe litery dla całej książki: klient raz opisuje markery (A = Red …) i koloruje bez szukania
+LETTERS = {name: chr(65 + i) for i, name in enumerate(PALETTE)}
 
 
 def _dist(a, b):
@@ -119,22 +121,39 @@ def background(dots, pos) -> set[int]:
 
 
 def assign(dots, pos=None):
-    """Kolor każdej kropki → nazwa z palety; tło → BG_NAME; maks. MAX_COLORS kolorów."""
+    """Kolor każdej kropki → nazwa z palety; tło → BG (bez kropki); maks. MAX_COLORS kolorów.
+    Zwraca (names, letters) – letters to stałe litery (LETTERS) tylko użytych kolorów."""
     bg = background(dots, pos) if pos else {k for k, d in enumerate(dots) if max(d[2]) < 45}
-    names = []
-    for k, (_, _, c) in enumerate(dots):
-        names.append(BG_NAME if k in bg else nearest(c, [n for n in PALETTE if n != BG_NAME]))
+    names = [BG if k in bg else nearest(c) for k, (_, _, c) in enumerate(dots)]
     if pos:
         names = despeckle(names, pos)
-    counts = {n: names.count(n) for n in set(names)}
-    used = sorted(counts, key=lambda n: -counts[n])
-    keep = [n for n in used if counts[n] >= 4][:MAX_COLORS]   # pojedyncze kropki to szum na krawędziach
-    if BG_NAME in counts and BG_NAME not in keep:
-        keep[-1] = BG_NAME
-    names = [n if n in keep else nearest(PALETTE[n], [k for k in keep if k != BG_NAME]) for n in names]
-    order = sorted(set(names), key=lambda n: -names.count(n))
-    letters = {n: chr(65 + i) for i, n in enumerate(order)}
-    return names, letters
+    counts = {n: names.count(n) for n in set(names) if n != BG}
+    keep = [n for n in sorted(counts, key=lambda n: -counts[n]) if counts[n] >= 4][:MAX_COLORS]
+    names = [n if n == BG or n in keep else nearest(PALETTE[n], keep) for n in names]
+    return names, {n: LETTERS[n] for n in set(names) if n != BG}
+
+
+def draw_key_page(c: canvas.Canvas, letters, number: int):
+    """Lewa strona: klucz kolorów do obrazka na stronie obok (przebicie markera trafia tutaj, nie w obrazek)."""
+    c.setFillColor(black)
+    c.rect(0, 0, PAGE_W * IN, PAGE_H * IN, stroke=0, fill=1)
+    c.setFillColor(white)
+    c.setFont("Atk", 26)
+    c.drawCentredString(PAGE_W / 2 * IN, (BLEED + 8.6) * IN, f"#{number}")
+    c.setFont("Atk", 14)
+    c.drawCentredString(PAGE_W / 2 * IN, (BLEED + 8.2) * IN, "Color Key")
+    entries = sorted(letters.items(), key=lambda kv: kv[1])
+    for k, (name, letter) in enumerate(entries):
+        cx = (BLEED + 2.0 + (k % 2) * 3.0) * IN
+        cy = (BLEED + 7.4 - (k // 2) * 0.62) * IN
+        c.setFillColor(white)
+        c.circle(cx, cy, 0.2 * IN, stroke=0, fill=1)
+        c.setFillColor(black)
+        c.setFont("Atk", 15)
+        c.drawCentredString(cx, cy - 5.2, letter)
+        c.setFillColor(white)
+        c.setFont("Atk", 15)
+        c.drawString(cx + 0.35 * IN, cy - 5.2, name)
 
 
 def draw_pdf_page(c: canvas.Canvas, dots, names, letters, s, number: int):
@@ -143,31 +162,17 @@ def draw_pdf_page(c: canvas.Canvas, dots, names, letters, s, number: int):
     c.rect(0, 0, PAGE_W * IN, PAGE_H * IN, stroke=0, fill=1)
     d = s * w * 0.86                                # średnica kropki w calach
     c.setFillColor(white)
-    for (x, y, _), n in zip(dots, names):
+    pts = [(x, y, n) for (x, y, _), n in zip(dots, names) if n != BG]
+    for x, y, n in pts:
         cx, cy = (x0 + x * w) * IN, (y0 + (1 - y) * h) * IN
         c.circle(cx, cy, d / 2 * IN, stroke=0, fill=1)
     fs = d * IN * 0.62
     c.setFillColor(black)
     c.setFont("Atk", fs)
-    for (x, y, _), n in zip(dots, names):
+    for x, y, n in pts:
         cx, cy = (x0 + x * w) * IN, (y0 + (1 - y) * h) * IN
         c.drawCentredString(cx, cy - fs * 0.36, letters[n])
-    # klucz: litera w kropce + nazwa koloru, do 4 kolumn
     c.setFillColor(white)
-    entries = sorted(letters.items(), key=lambda kv: kv[1])
-    per_row = 4
-    col_w = (TRIM_W - 2 * MARGIN) / per_row
-    for k, (name, letter) in enumerate(entries):
-        cx = (BLEED + MARGIN + (k % per_row) * col_w + 0.2) * IN
-        cy = (BLEED + KEY_H - 0.35 - (k // per_row) * 0.3) * IN
-        c.setFillColor(white)
-        c.circle(cx, cy, 0.1 * IN, stroke=0, fill=1)
-        c.setFillColor(black)
-        c.setFont("Atk", 9)
-        c.drawCentredString(cx, cy - 3.2, letter)
-        c.setFillColor(white)
-        c.setFont("Atk", 11)
-        c.drawString(cx + 0.18 * IN, cy - 4, name)
     c.setFont("Atk", 10)   # numer w prawym górnym rogu – na dole koliduje z 3. rzędem klucza
     c.drawRightString((BLEED + TRIM_W - MARGIN) * IN, (BLEED + TRIM_H - 0.55) * IN, f"#{number}")
 
@@ -181,6 +186,8 @@ def preview_png(dots, names, letters, s, path: Path, colored: bool, dpi: int = 1
     d = s * w * 0.86 * dpi
     font = ImageFont.truetype(str(FONT), max(6, int(d * 0.62)))
     for (x, y, _), n in zip(dots, names):
+        if n == BG:
+            continue
         cx, cy = (x0 + x * w) * dpi, H - (y0 + (1 - y) * h) * dpi
         dr.ellipse([cx - d / 2, cy - d / 2, cx + d / 2, cy + d / 2], fill=PALETTE[n] if colored else "white")
         if not colored:
@@ -200,6 +207,8 @@ def main():
     for i, f in enumerate(a.images, 1):
         dots, s, pos = dot_grid(Image.open(f), a.cols)
         names, letters = assign(dots, pos)
+        draw_key_page(c, letters, i)
+        c.showPage()
         draw_pdf_page(c, dots, names, letters, s, i)
         c.showPage()
         stem = f"{i:02d}_{Path(f).stem}"
