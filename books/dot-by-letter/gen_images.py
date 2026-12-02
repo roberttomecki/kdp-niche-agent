@@ -21,7 +21,8 @@ URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 PROMPT = """Create a cute cartoon illustration for a "color by dots" mystery coloring book.
 
 STRICT STYLE RULES:
-- Background: pure solid black (#000000), completely empty – no scenery, no ground, no shadows.
+- Background: pure solid black (#000000) – NEVER white, no frame or border – completely empty,
+  no scenery, no ground, no shadows.
 - One isolated subject in the center, filling about 80% of the frame. It must be instantly recognizable.
 - Use the subject's NATURAL colors (an orange cat is orange, a fox is orange with white). Add color variety
   with cozy accessories or props in other bright colors (a scarf, a cushion, flowers, a bow, a blanket).
@@ -30,7 +31,8 @@ STRICT STYLE RULES:
 - 6 to 10 bright, saturated colors; neighboring areas must clearly differ (never two similar shades side by side).
 - Big, bold, chunky shapes – every detail must be large (the image will be converted
   into a grid of about 40 x 60 dots, so anything smaller than 1/40 of the width will disappear).
-- Cozy, warm, cute mood. No text, no letters, no logos, no famous characters.
+- Cozy, warm, cute mood. No text, letters, numbers or words anywhere (not even on objects), no logos,
+  no famous characters.
 - Portrait format 3:4.
 
 Subject: {subject}"""
