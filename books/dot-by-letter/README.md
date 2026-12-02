@@ -76,7 +76,7 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
 - **AI content:** obrazy – tak (wygenerowane przez AI – Gemini, potem przetworzone na łamigłówki z kropek);
   tekst – nie.
 - **Druk:** czarno-białe wnętrze, biały papier, **bleed: TAK**, 8,5 × 11", okładka matowa.
-- **Cena:** 9,99 $ (60%): tantiema 9,99 × 0,6 − (1,00 + 106 × 0,017) = **3,19 $**. Rynki UK/DE/… – KDP
+- **Cena:** 9,99 $ (60%): tantiema **3,15 $** (druk wg KDP 2,84 $). Rynki UK/DE/… – KDP
   przelicza automatycznie, zaokrąglić do x,99.
 - **Bez serii** (low-content). Nie używać słów z tytułów konkurencji („Cozy Mystery”, „Whimsy Escape” itp.).
 
