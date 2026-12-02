@@ -9,7 +9,9 @@ Grafiki: `output/marketing/` (Dysk: KDP-materialy › ksiazki › dot-by-letter 
 Nazwa: `Cozy Dot by Letter – A+`. Język: English. Przypisz do obu ASIN-ów (paperback, potem hardcover).
 
 **Moduł 1 – Standard Image Header With Text** · obraz `aplus_1_header_1940x1200.jpg`
-- Headline: `Watch cozy pictures appear, dot by dot`
+- Headline nad obrazkiem: `Cozy Dot by Letter – Coloring Book for Adults`
+- Headline pod obrazkiem: `Relax, color and reveal 50 hidden pictures`
+  (nie powtarzać napisu z grafiki „Watch cozy pictures appear, dot by dot!”)
 - Body: `Every dot has a letter. Find the letter in the key, color the dot – and a cute hidden picture slowly comes to life on the black page. 50 cozy pictures to relax with, one dot at a time.`
 
 **Moduł 2 – Standard Three Images & Text**
