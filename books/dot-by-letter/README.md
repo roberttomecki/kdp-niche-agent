@@ -1,6 +1,8 @@
 # Cozy Dot by Letter – 8,5 × 11" (KDP paperback) · książka 6
 
-**Status:** paperback wysłany do KDP 02.12.2026 (In review), **ISBN 9798148117339**, cena 9,99 $.
+**Status:** paperback **Live**, **ASIN B0HTK3LMKB**, ISBN 9798148117339, cena 9,99 $, Expanded Distribution wyłączone.
+Hardcover 8,25 × 11: **Live** (04.12.2026), **ASIN B0HTT65Q9F**, ISBN 9798148121794, cena 22,99 $ (druk 7,49 $, tantiema 6,30 $),
+UK 17,99 £, EUR 20,99 €. Bez eBooka (kolorowanki nie da się kolorować na Kindle → złe opinie dla wszystkich wersji).
 Pliki wysłane do KDP = `output/dot-by-letter_8.5x11_interior.pdf` i `…_cover.pdf` z commita „układ jak u lidera”.
 
 **Nisza** (agent, raport 01.12.2026): *dot by letter coloring book for adults* – ocena 76 (najwyższa),
@@ -74,10 +76,13 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
 - **AI content:** obrazy – tak (wygenerowane przez AI – Gemini, potem przetworzone na łamigłówki z kropek);
   tekst – nie.
 - **Druk:** czarno-białe wnętrze, biały papier, **bleed: TAK**, 8,5 × 11", okładka matowa.
-- **Cena:** 9,99 $ (60%): tantiema 9,99 × 0,6 − (1,00 + 106 × 0,017) = **3,19 $**. Rynki UK/DE/… – KDP
+- **Cena:** 9,99 $ (60%): tantiema **3,15 $** (druk wg KDP 2,84 $). Rynki UK/DE/… – KDP
   przelicza automatycznie, zaokrąglić do x,99.
 - **Bez serii** (low-content). Nie używać słów z tytułów konkurencji („Cozy Mystery”, „Whimsy Escape” itp.).
 
 **Po publikacji:** w Telegramie `/dodaj ASIN Cozy Dot by Letter`; Author Central – dodaj książkę.
+**A+ i piny:** `python books/dot-by-letter/marketing/make_marketing.py` → `output/marketing/` (nagłówek
+1940×1200, 3 kwadraty 1200, baner 1940×600, mockup okładki 2000, rozkładówka 2400×1600, 3 piny 1000×1500).
+Nie porównane z A+ konkurencji (brak dostępu do stron Amazona z sesji) – porównać po publikacji.
 **Do zrobienia:** zamówić egzemplarz próbny (proof) – sprawdzić papier przy mocnym czarnym zadruku,
-kropki 4 mm i markery; grafiki A+ i piny. (`output/sample/` to wczesna próbka starego układu.)
+kropki 4 mm i markery. (`output/sample/` to wczesna próbka starego układu.)
