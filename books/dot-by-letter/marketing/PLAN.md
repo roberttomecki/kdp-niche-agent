@@ -1,7 +1,7 @@
 # Cozy Dot by Letter – marketing (gotowe do wklejenia)
 
 Paperback ASIN **B0HTK3LMKB** · 9,99 $ · tantiema 3,15 $ · link: https://www.amazon.com/dp/B0HTK3LMKB
-Hardcover: 22,99 $, tantiema 6,30 $ (dopisać ASIN po publikacji).
+Hardcover **ASIN B0HTT65Q9F** · 22,99 $ · tantiema 6,30 $ · link: https://www.amazon.com/dp/B0HTT65Q9F
 Grafiki: `output/marketing/` (Dysk: KDP-materialy › ksiazki › dot-by-letter › output › marketing).
 
 ## 1. A+ Content (KDP → Marketing → A+ Content Manager → Start creating A+ content)
