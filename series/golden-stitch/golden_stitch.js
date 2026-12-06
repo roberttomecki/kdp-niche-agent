@@ -78,7 +78,7 @@
 
   function render(p, cfg) {
     cfg = Object.assign({
-      seed: 1, W: 1200, H: 1200, cx: 742, cy: 458, count: 1300, spacing: 14,
+      unit: 'chain', seed: 1, W: 1200, H: 1200, cx: 742, cy: 458, count: 1300, spacing: 14,
       armsF: 21, roundsF: true, jitter: 0.18, loopScale: 1.0, grain: 1.0, plyTicks: 9,
       tail: true, tailAngle: -2.4, unitPx: 90,
       ground: '#2a1730', shade: '#12070f', yarns: ['#f2a03d', '#e2574c', '#f6e7cf', '#3fa39a'],
@@ -114,7 +114,16 @@
       const L = d * 1.18 * cfg.loopScale * (1 + (p.noise(n * 0.09, 11) - 0.5) * cfg.jitter * 0.5);
       const Wd = L * 0.6, sw = L * 0.21;
       p.push(); p.translate(x, y); p.rotate(ang);
-      yarnLoop(p, L, Wd, sw, cfg.yarns[ci], cfg);
+      if (cfg.unit === 'knit') {
+        // knit stitch: two plied legs meeting in a V that points down the arm
+        for (const side of [-1, 1]) {
+          p.push(); p.translate(0, side * L * 0.2); p.rotate(side * 0.55);
+          yarnLoop(p, L * 0.78, L * 0.36, sw * 0.9, cfg.yarns[ci], cfg);
+          p.pop();
+        }
+      } else {
+        yarnLoop(p, L, Wd, sw, cfg.yarns[ci], cfg);
+      }
       p.pop();
     }
 
