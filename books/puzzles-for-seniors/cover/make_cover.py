@@ -77,6 +77,11 @@ def front_art(fx):
     py = by + bh + 14
     g += [f'<rect x="{cx - 170:.1f}" y="{py}" width="340" height="66" rx="33" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>',
           T(cx, py + 49, "for Seniors", 50, "FrI", INK)]
+    # odznaka: konkurencja w topie pokazuje LARGE PRINT i liczbę łamigłówek w miniaturze
+    bx, byy = fx + W * .855, 448
+    g += [f'<circle cx="{bx:.1f}" cy="{byy}" r="62" fill="{RED}" stroke="{CREAM}" stroke-width="5"/>',
+          T(bx, byy - 18, "LARGE", 21, "AtX", CREAM), T(bx, byy + 5, "PRINT", 21, "AtX", CREAM),
+          T(bx, byy + 34, "110 puzzles", 15, "AtB", MUSTARD)]
     yb = H - BLEED * 72 - 74
     g += [f'<rect x="{fx}" y="{yb:.1f}" width="{W + 20}" height="{H - yb + 2:.1f}" fill="{TEAL}"/>',
           T(cx, yb + 32, "Word Search · Crosswords · Sudoku · Scrambles", 24, "AtX", CREAM),
@@ -168,7 +173,7 @@ def svg(pages):
 
 def render(doc, w_pt, h_pt, out_png):
     tmp = out_png.with_suffix(".html")
-    tmp.write_text(f'<!DOCTYPE html><html><body style="margin:0">{doc}</body></html>', encoding="utf-8")
+    tmp.write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0">{doc}</body></html>', encoding="utf-8")
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_page(viewport={"width": round(w_pt), "height": round(h_pt)}, device_scale_factor=DPI / 72)

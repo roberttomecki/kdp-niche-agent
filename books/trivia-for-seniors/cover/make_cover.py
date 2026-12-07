@@ -255,7 +255,7 @@ def svg(pages):
 
 def render(doc, w_pt, h_pt, out_png):
     tmp = out_png.with_suffix(".html")
-    tmp.write_text(f'<!DOCTYPE html><html><body style="margin:0">{doc}</body></html>', encoding="utf-8")
+    tmp.write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0">{doc}</body></html>', encoding="utf-8")
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_page(viewport={"width": round(w_pt), "height": round(h_pt)}, device_scale_factor=DPI / 72)
