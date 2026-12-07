@@ -1,5 +1,8 @@
 # Good Old Days Trivia for Seniors – 8,5 × 11" (KDP paperback, LARGE PRINT) · książka 7
 
+✅ **Opublikowana 7.12.2026 – ASIN B0HV4JC72S**, ISBN 9798149729951, seria „Good Old Days Trivia” (Book 1).
+Kategorie faktyczne: Humor & Entertainment › Puzzles & Games › Trivia; Pop Culture; trzecia: Health › Aging (albo History › US › 20th Century).
+
 Nisza z przebiegu na seedach „z treścią” (7.12.2026): **trivia book for seniors** – ocena 78, 3 słabe książki sprzedają.
 `/history` 7.12: liderzy BSR 1,5–10 tys. (10–50 szt./dzień), „WE LIVED IT!” (B0HM…, ~2 mies., 39 op.) BSR 13,8 tys. (~8/dzień),
 nowa z 1 opinią (B0HD…) BSR 189 tys. Ceny 12,99–14,99 $. Prezent (szczyt w grudniu) + cały rok.
@@ -66,3 +69,17 @@ python ../../series/golden-stitch/check_pdf.py output/trivia-for-seniors_8.5x11_
 3. Reference › Questions & Answers
 
 **Uwaga:** bez obietnic zdrowotnych („pomaga na demencję” itp.) w opisie i słowach kluczowych.
+
+## Marketing (`python marketing/make_marketing.py` → `output/marketing/`)
+
+| Plik | Gdzie |
+|---|---|
+| `aplus_1_header_1940x1200.jpg` | A+ **Standard Image Header With Text** |
+| `aplus_2a/2b/2c_square_1200.jpg` | A+ **Standard Three Images & Text** |
+| `aplus_3_banner_1940x600.jpg` | A+ **Standard Image & Dark Text Overlay** (tekst pusty) |
+| `mockup_cover_2000.jpg`, `mockup_spread_2400x1600.jpg` | Author Central, social media |
+| `pin_1/2/3_1000x1500.jpg` | Pinterest |
+
+Teksty A+ pod kwadratami: *300 questions* – Ten chapters, from rock and roll to the Moon landing. ·
+*A fun fact with every answer* – Each answer tells a little story you can share. ·
+*Play together* – A score card for two tries, alone or with family.
