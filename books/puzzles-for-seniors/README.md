@@ -80,8 +80,8 @@ python cover/make_cover.py --pages 164 [--draft]   # output/…_cover.pdf (17,61
 ```
 Ilustracja z Gemini bez tekstu (`cover/art/gemini_front_src.jpg`), tytuł, wstęga „PUZZLE BOOK” i teksty nakłada kod
 (styl tomu 1). Skrypt wymaga ilustracji ≥ 1700 px szerokości (300 dpi); `--draft` pozwala zrobić podgląd z mniejszej.
-**Stan 7.12: ilustracja 896 × 1200 (podgląd) – do podmiany na pełny rozmiar z Gemini.**
+Stan 7.12: ilustracja 1792 × 2400 (pełny rozmiar), okładka do druku gotowa.
 
 ## Do zrobienia
-- Ilustracja w pełnej rozdzielczości, potem `/lineup puzzles-for-seniors large print puzzle book for seniors`.
+- `/lineup puzzles-for-seniors large print puzzle book for seniors`.
 - Marketing (A+, mockupy, piny) – wzór `../trivia-for-seniors/marketing/`.
