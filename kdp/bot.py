@@ -5,6 +5,9 @@ Odpowiada wyłącznie na wiadomości z czatu TELEGRAM_CHAT_ID; wszystkie inne po
 """
 import logging
 import os
+import re
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -30,6 +33,9 @@ COMMANDS = [
     ("obserwuj", "obserwuj niszę codziennie: /obserwuj fraza"),
     ("przestan", "przestań obserwować: /przestan fraza"),
     ("sezon", "jakie święta/sezony obsłużyć teraz"),
+    ("history", "historia topu frazy jako plik: /history fraza"),
+    ("lineup", "okładka vs top 10: /lineup katalog-ksiazki fraza"),
+    ("skan", "przebieg na nowych frazach: /skan fraza1, fraza2"),
     ("pomoc", "lista komend"),
 ]
 HELP = ("Komendy:\n" + "\n".join(f"/{c} – {d}" for c, d in COMMANDS)
@@ -45,6 +51,18 @@ def _api(method: str, **params):
 
 def _fmt_int(v):
     return f"{v:,}".replace(",", " ") if isinstance(v, (int, float)) and v else "brak"
+
+
+def _recent(rows, ts_of, days=2):
+    """Tylko wyniki z ostatniego przebiegu (± kilka dni), bez starych z całej bazy."""
+    if not rows:
+        return rows
+    newest = max(ts_of(r) for r in rows)
+    return [r for r in rows if ts_of(r) >= newest - days * 86400]
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:60] or "wynik"
 
 
 def _tail(path: Path, n: int = 1) -> str:
@@ -105,7 +123,8 @@ class Bot:
 
     def cmd_raport(self, arg):
         n = int(arg) if arg.isdigit() else 10
-        rows = self._db().latest_niches(self.market)[:n]
+        rows = self._db().latest_niches(self.market)
+        rows = _recent(rows, lambda r: time.mktime(time.strptime(r["analyzed_at"], "%Y-%m-%d")))[:n]
         if not rows:
             return "Brak analizy – pełny przebieg robi się w poniedziałki."
         out = [f"Najlepsze nisze (dane z {rows[0].get('analyzed_at', '?')}):"]
@@ -116,7 +135,7 @@ class Bot:
 
     def cmd_przesiew(self, arg):
         n = int(arg) if arg.isdigit() else 15
-        rows = latest_screens(self._db(), self.market, n)
+        rows = _recent(latest_screens(self._db(), self.market, 1000), lambda r: r[3])[:n]
         if not rows:
             return "Brak przesiewu."
         out = ["Najlepsze frazy z przesiewu:"]
@@ -157,6 +176,57 @@ class Bot:
 
     def cmd_przestan(self, arg):
         return remove_niche(self.niches, arg)
+
+    # --- polecenia z konsoli (tylko te, żadnej dowolnej powłoki) ------------------
+    def _py(self, *args, timeout=900):
+        """Uruchom skrypt agenta; argumenty jako lista, więc tekst z czatu nie trafia do powłoki."""
+        r = subprocess.run([sys.executable, *args], cwd=self.root, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout, r.stderr
+
+    def cmd_history(self, arg):
+        if not arg or len(arg) > 120:
+            return "Użycie: /history fraza   albo   /history B0XXXXXXXX"
+        flag = "--asin" if re.fullmatch(r"[A-Z0-9]{10}", arg) else "--keyword"
+        code, out, err = self._py("kdp_agent.py", "history", flag, arg if flag == "--asin" else arg.lower())
+        if code:
+            return f"Błąd history:\n{err[-800:]}"
+        path = self.root / "reports" / f"history_{_slug(arg)}.txt"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(out, encoding="utf-8")
+        return None if notify.send_file(path, f"history: {arg}") else "Nie udało się wysłać pliku."
+
+    def cmd_lineup(self, arg):
+        book, _, kw = arg.partition(" ")
+        books = sorted(p.name for p in (self.root / "books").iterdir() if p.is_dir())
+        if book not in books or not kw.strip():
+            return "Użycie: /lineup katalog-ksiazki fraza\nKatalogi: " + ", ".join(books)
+        covers = sorted((self.root / "books" / book / "output").glob("*_cover_front.png"))
+        if not covers:
+            return f"Brak okładki *_cover_front.png w books/{book}/output"
+        out = self.root / "reports" / f"lineup_{_slug(kw)}.png"
+        notify.send(f"Pobieram top 10 dla „{kw.strip()}”, chwilę…")
+        code, _o, err = self._py("tools/cover_lineup.py", "--keyword", kw.strip(), "--cover", str(covers[0]),
+                                 "--out", str(out))
+        if code:
+            return f"Błąd lineup:\n{err[-800:]}"
+        return None if notify.send_file(out, f"lineup: {kw.strip()}") else "Nie udało się wysłać pliku."
+
+    def cmd_skan(self, arg):
+        seeds = [s.strip().lower() for s in arg.split(",") if s.strip()][:40]
+        if not seeds:
+            return "Użycie: /skan fraza1, fraza2, …  (do 40 fraz)\nPełny przebieg na tych frazach w tle (~1 h)."
+        busy = subprocess.run(["pgrep", "-f", "kdp_agent.py run"], capture_output=True).returncode == 0
+        if busy:
+            return "Przebieg już trwa – spróbuj, gdy się skończy."
+        path = self.root / "seeds_skan.txt"
+        path.write_text("\n".join(seeds) + "\n", encoding="utf-8")
+        with open(self.root / "seeds.txt", "a", encoding="utf-8") as fh:   # na stałe do rotacji
+            fh.write("\n" + "\n".join(seeds) + "\n")
+        log_f = open(self.root / "logs" / "run.log", "a")
+        subprocess.Popen([sys.executable, "kdp_agent.py", "run", "--seeds", str(path), "--market", self.market,
+                          "--top", "30", "--screen", "120", "--rounds", "2"],
+                         cwd=self.root, stdout=log_f, stderr=log_f, start_new_session=True)
+        return f"Ruszył przebieg na {len(seeds)} frazach (~1 h). Potem: /raport"
 
     # --- pętla ---------------------------------------------------------------
     def handle(self, text: str) -> str:
@@ -204,5 +274,7 @@ class Bot:
                     continue
                 log.info("Komenda: %s", text[:60])
                 reply = self.handle(text)
+                if not reply:          # komenda sama wysłała plik
+                    continue
                 for i in range(0, len(reply), 4000):
                     notify.send(reply[i:i + 4000])
