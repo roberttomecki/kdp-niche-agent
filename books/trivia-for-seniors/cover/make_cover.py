@@ -12,7 +12,7 @@ import math
 import subprocess
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 from reportlab.pdfgen import canvas
 
@@ -98,6 +98,45 @@ def phone(cx, cy, w):
         a = math.radians(-60 + k * 27)
         g.append(f'<circle cx="{cx + r * .68 * math.cos(a):.1f}" cy="{dy + r * .68 * math.sin(a):.1f}" r="{r * .13:.1f}" fill="{INK}"/>')
     g.append(f'<circle cx="{cx}" cy="{dy:.1f}" r="{r * .3:.1f}" fill="{MUSTARD}" stroke="{INK}" stroke-width="3"/>')
+    return "".join(g)
+
+
+SRC_ART = HERE / "art" / "gemini_front_src.jpg"     # ilustracja z Gemini (Nano Banana), bez tekstu
+
+
+def prep_art():
+    """Utnij turkusową ramkę z Gemini i dopasuj do przodu ze spadem (8,625 × 11,25") w 300 dpi.
+    Nadmiar wysokości tniemy z góry (tam są tylko promienie), żeby przedmioty zostały w całości."""
+    im = Image.open(SRC_ART).convert("RGB")
+    w, h = im.size
+    im = im.crop((44, 44, w - 44, h))
+    W, H = round((TRIM_W + BLEED) * DPI), round((TRIM_H + 2 * BLEED) * DPI)
+    im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, 1.0))
+    out = HERE / "art" / "front_art.jpg"
+    im.save(out, quality=95, dpi=(DPI, DPI))
+    return out
+
+
+def front_art(fx):
+    """Przód z ilustracją Gemini: tytuł w górnej części z promieniami, wąski pas na dole."""
+    W, H = TRIM_W * 72, TRIM_H * 72 + 2 * BLEED * 72
+    cx = fx + W / 2
+    art = prep_art()
+    g = [f'<image href="{art.as_uri()}" x="{fx:.2f}" y="0" width="{W + BLEED * 72:.2f}" height="{H:.2f}" preserveAspectRatio="none"/>',
+         shadow_text(cx, 122, "GOOD OLD", 90, TEAL, ORANGE, d=6, spacing=1),
+         shadow_text(cx, 222, "DAYS", 110, TEAL, ORANGE, d=7, spacing=3)]
+    by, bw, bh = 244, W * .7, 80
+    g += [f'<path d="M{cx - bw / 2 - 46:.1f},{by + 16} l46,0 0,{bh - 6} -46,0 18,-{(bh - 6) / 2:.1f} Z" fill="#9c2f29"/>',
+          f'<path d="M{cx + bw / 2 + 46:.1f},{by + 16} l-46,0 0,{bh - 6} 46,0 -18,-{(bh - 6) / 2:.1f} Z" fill="#9c2f29"/>',
+          f'<rect x="{cx - bw / 2:.1f}" y="{by}" width="{bw:.1f}" height="{bh}" fill="{RED}" stroke="{INK}" stroke-width="4"/>',
+          T(cx, by + bh - 16, "TRIVIA", 72, "Fr", CREAM, extra='letter-spacing="8"')]
+    py = by + bh + 14
+    g += [f'<rect x="{cx - 170:.1f}" y="{py}" width="340" height="66" rx="33" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>',
+          T(cx, py + 49, "for Seniors", 50, "FrI", INK)]
+    yb = H - BLEED * 72 - 40
+    g += [f'<rect x="{fx}" y="{yb:.1f}" width="{W + 20}" height="{H - yb + 2:.1f}" fill="{TEAL}"/>',
+          T(cx, yb + 28, "300 LARGE PRINT QUESTIONS  ·  1950s · 60s · 70s", 19, "AtX", CREAM,
+            extra='letter-spacing="1"')]
     return "".join(g)
 
 
@@ -208,7 +247,7 @@ def svg(pages):
     fonts = "".join(f'@font-face{{font-family:"{n}";src:url("{(ROOT / f).as_uri()}")}}' for n, f in FONTS.items())
     body = (f'<clipPath id="cb"><rect x="0" y="0" width="{bw:.2f}" height="{full_h}"/></clipPath>'
             f'<clipPath id="cf"><rect x="{fx:.2f}" y="0" width="{full_w - fx:.2f}" height="{full_h}"/></clipPath>'
-            f'<g clip-path="url(#cb)">{back(bw)}</g>{spine_g(bw, spine)}<g clip-path="url(#cf)">{front(fx)}</g>')
+            f'<g clip-path="url(#cb)">{back(bw)}</g>{spine_g(bw, spine)}<g clip-path="url(#cf)">{(front_art if SRC_ART.exists() else front)(fx)}</g>')
     doc = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {full_w:.2f} {full_h:.2f}" '
            f'width="{full_w:.2f}" height="{full_h:.2f}"><style>{fonts}</style>{body}</svg>')
     return doc, full_w, full_h, fx

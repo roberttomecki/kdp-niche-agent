@@ -18,7 +18,8 @@ python ../../series/golden-stitch/check_pdf.py output/trivia-for-seniors_8.5x11_
   Tylko dobrze udokumentowane fakty; każdą zmianę sprawdzić ze źródłem. Kolejność odpowiedzi tasuje `balance()`
   (A–D po równo; opcje liczbowe zostają rosnąco).
 - **Large print:** cały tekst ≥ 16 pt (sprawdzone pdfplumber). Krój Atkinson Hyperlegible Next (dla słabowidzących) + Fraunces.
-- **Okładka:** retro lata 50.–70. zgodnie z konwencją kategorii (kremowe promienie, musztardowe słońce, tytuł z pomarańczowym
+- **Okładka:** ilustracja z Gemini bez tekstu (`cover/art/gemini_front_src.jpg`, prompt w `cover/gen_art.py`) + tytuł nakładany kodem.
+  Gdy pliku brak – wersja wektorowa: (kremowe promienie, musztardowe słońce, tytuł z pomarańczowym
   cieniem, czerwona wstęga TRIVIA, płyta 45 RPM, telewizor z anteną, telefon z tarczą). Bez osób i znaków towarowych.
 
 ## Ustawienia w KDP
@@ -27,7 +28,7 @@ python ../../series/golden-stitch/check_pdf.py output/trivia-for-seniors_8.5x11_
 - **Series:** „Good Old Days Trivia” (Book 1) – książka z treścią może być w serii
 - **ISBN:** Get a free KDP ISBN
 - **Ink and paper:** Black & white, white paper. **Trim:** 8.5 x 11 in. **Bleed:** No Bleed. **Cover finish:** Matte
-- **AI-generated content:** Yes – tekst (Claude); okładka generowana kodem napisanym przez AI
+- **AI-generated content:** Yes – tekst (Claude); obrazy: ilustracja okładki z Gemini (Nano Banana), typografia nałożona kodem
 - **Cena:** **13,99 $**. Druk ≈ 2,74 $ (1,00 $ + 145 × 0,012 $), tantiemy ≈ **5,65 $**
 
 ## Listing
