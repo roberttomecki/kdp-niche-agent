@@ -197,6 +197,8 @@ class Bot:
 
     def cmd_lineup(self, arg):
         book, _, kw = arg.partition(" ")
+        # nowe książki przychodzą z GitHuba – pobierz je przed porównaniem (tylko fast-forward)
+        subprocess.run(["git", "pull", "--ff-only", "-q"], cwd=self.root, capture_output=True, timeout=60)
         books = sorted(p.name for p in (self.root / "books").iterdir() if p.is_dir())
         if book not in books or not kw.strip():
             return "Użycie: /lineup katalog-ksiazki fraza\nKatalogi: " + ", ".join(books)
