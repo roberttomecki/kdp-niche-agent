@@ -192,12 +192,17 @@ def build(out: Path, author: str, year: int, images: list[Path]):
 
 
 def main():
+    global TITLE, SUBTITLE   # tytuł tomu trafia do stron tytułowej i praw autorskich
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--author", default="Robert Tomecki")
     ap.add_argument("--year", type=int, default=2026)
     ap.add_argument("--out", default=str(HERE / "output" / "dot-by-letter_8.5x11_interior.pdf"))
+    ap.add_argument("--art", default=str(HERE / "art" / "src"), help="katalog obrazków (inny tom serii)")
+    ap.add_argument("--title", default=TITLE)
+    ap.add_argument("--subtitle", default=SUBTITLE)
     a = ap.parse_args()
-    images = sorted((HERE / "art" / "src").glob("*.png"))
+    TITLE, SUBTITLE = a.title, a.subtitle
+    images = sorted(Path(a.art).glob("*.png"))
     random.Random(7).shuffle(images)   # tematy (zwierzęta, jedzenie, zima…) przeplatają się
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     build(Path(a.out), a.author, a.year, images)

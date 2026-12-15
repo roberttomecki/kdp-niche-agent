@@ -1,0 +1,69 @@
+# Cozy Dot by Letter: Valentine's Edition – 8,5 × 11" (KDP paperback) · książka 7, seria tom 2
+
+**Dlaczego:** nisza „dot by letter coloring book for adults” (ocena 76, raport 14.12.2026: 8 nowych książek
+sprzedaje, mediana opinii 2,5), a sezonowe tomy sprzedają (Winter Magic BSR 27 tys.). Walentynki 14.02 –
+wydanie w oknie 30–90 dni przed szczytem. Tom 2 wspiera sprzedaż tomu 1 (seria).
+
+## Generowanie (kod tomu 1 z parametrami – `books/dot-by-letter/`)
+
+```bash
+V=books/dot-by-letter-valentines
+python books/dot-by-letter/gen_images.py --subjects $V/subjects.txt --out $V/art/src \
+       --extra "Valentine's theme: use red and pink, but NEVER put red next to pink or two pinks side by side – separate them with contrasting colors (white, yellow, turquoise, green, purple, brown)"
+python books/dot-by-letter/make_interior.py --art $V/art/src --title "Cozy Dot by Letter" \
+       --subtitle "Valentine's Edition" --out $V/output/dot-by-letter-valentines_8.5x11_interior.pdf
+python $V/cover/gen_front.py --n 3 --size 2K          # przód: Nano Banana Pro (gemini-3-pro-image), wzór = okładka tomu 1
+python books/dot-by-letter/cover/make_cover.py --pages 106 --art $V/art/src --front-image $V/art/cover/front_v1_4k.png \
+       --back a_penguin_couple_holding_hands a_fox_holding_a_red_rose a_heart_shaped_hot_air_balloon \
+              a_red_panda_holding_a_valentine_card two_kittens_sharing_a_heart a_cupcake_with_a_heart_on_top \
+       --spine-text "COZY DOT BY LETTER: VALENTINE'S" \
+       --bullet "• 50 Valentine pictures: cuddly animals, hearts, roses and sweet treats" \
+       --out $V/output/dot-by-letter-valentines_8.5x11_cover.pdf
+```
+
+- Obrazki: 50 z Gemini (`gemini-3.1-flash-image`), 6 powtórzonych (białe tło / za drobne), biedronka – zmieniony temat.
+- Okładka: przód **Nano Banana Pro**, wariant v1 (z 3) → wersja 4K (3584 × 4800 px, ~320 dpi), pomniejszony do 95%
+  wysokości przodu na czarnym tle (dalej od linii cięcia). Tył i grzbiet – kod. Porównanie z konkurencją:
+  `output/cover_variants_lineup.png`.
+- Wnętrze: 106 stron, układ jak tom 1 (klucz po lewej, obrazek po prawej, stałe litery A–V), 0 elementów poza strefą.
+
+## Dane do KDP
+
+- **Title:** `Cozy Dot by Letter: Valentine's Edition`
+- **Subtitle:** `Coloring Book for Adults with 50 Hidden Pictures on Black Backgrounds: Cute Animals, Hearts, Roses and Sweet Treats`
+- **Series:** `Cozy Dot by Letter`, **volume 2** (kolorowanka to nie low-content – seria dozwolona; tom 1 B0HTK3LMKB
+  dopisać do serii jako volume 1)
+- **Author:** Robert Tomecki
+- **Description:**
+
+  > Watch love-themed pictures appear, dot by dot!
+  >
+  > Every dot has a letter. Find the letter in the key, color the dot – and a cute hidden Valentine picture slowly comes to life on the black page. Relaxing, satisfying and full of hearts.
+  >
+  > **Inside you will find:**
+  > - 50 Valentine hidden pictures: cuddly animals in love, hearts, roses, chocolates and sweet treats
+  > - Bright colors that glow on black backgrounds – only the picture is colored, the background stays black
+  > - The same letter means the same color in every picture – set up your markers once
+  > - A clear color key on the facing page, using colors found in most marker sets
+  > - One picture per sheet – marker bleed-through only touches the key page, never a picture
+  > - A color test page to try your markers before you start
+  > - Large 8.5 × 11 inch pages
+  >
+  > A sweet Valentine's Day gift for anyone who loves coloring – or a cozy treat for yourself. Volume 2 of the Cozy Dot by Letter series.
+
+- **Keywords (7):**
+  1. valentines day coloring book for adults
+  2. valentine gifts for women coloring
+  3. color by letter mystery coloring book
+  4. dot art coloring book hearts love
+  5. mystery mosaic color by number valentine
+  6. valentines basket stuffers for adults
+  7. love coloring book for couples relaxation
+- **Categories:** Crafts, Hobbies & Home › Coloring Books for Grown-Ups › Holidays (jeśli brak – Animals);
+  … › Coloring Books for Grown-Ups › Pattern; Humor & Entertainment › Puzzles & Games.
+- **AI content:** obrazy – tak (Gemini / Nano Banana), tekst – nie.
+- **Druk:** czarno-białe, biały papier, **bleed: TAK**, 8,5 × 11", okładka matowa.
+- **Cena:** 9,99 $ (tantiema ~3,15 $ jak tom 1), bez Expanded Distribution.
+
+**Po publikacji:** `/dodaj ASIN Cozy Dot by Letter Valentine's`; A+ (te same moduły co tom 1, nowe grafiki);
+reklamy z frazami walentynkowymi do 14.02, potem wyłączyć.

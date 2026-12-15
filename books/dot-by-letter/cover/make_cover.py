@@ -24,6 +24,7 @@ DPI = 300
 TRIM_W, TRIM_H, BLEED = 8.5, 11.0, 0.125
 RAINBOW = [PALETTE[n] for n in ("Red", "Orange", "Yellow", "Lime Green", "Turquoise", "Blue", "Purple", "Pink")]
 FRONT_MAIN = "a_hedgehog_holding_an_apple"
+ART = BOOK / "art" / "src"          # obrazki tomu; inny tom: --art
 BACK = ["a_bunny_with_a_carrot", "a_red_panda", "a_gingerbread_house", "a_mushroom_house",
         "a_penguin_wearing_a_hat", "a_hot_air_balloon"]
 
@@ -38,7 +39,7 @@ def font(path, size_in):
 
 def dot_picture(name: str, width_in: float, reveal: float = 1.0) -> Image.Image:
     """Obrazek z kropek (tło bez kropek); kropki z x > reveal są białe z literą (niepokolorowane)."""
-    dots, s, pos = dot_grid(Image.open(BOOK / "art" / "src" / f"{name}.png"))
+    dots, s, pos = dot_grid(Image.open(ART / f"{name}.png"))
     names, letters = assign(dots, pos)
     rows = max(j for j, _ in pos) + 1
     w = px(width_in)
@@ -114,18 +115,8 @@ def badge(dr, cx, cy, r, lines, fill, ink="black"):
         y += px(s) * 1.05
 
 
-def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | None = None,
-          edge_x: float = BLEED, edge_y: float = BLEED, panel_w: float = TRIM_W, panel_h: float = TRIM_H,
-          hinge: float = 0.0, trim: str = "8.5 × 11"):
-    """Paperback: domyślne wartości. Hardcover: edge_* = zawinięcie na tekturę, panel_* i spine z szablonu KDP."""
-    spine = pages * 0.002252 if spine is None else spine
-    full_w, full_h = 2 * edge_x + 2 * panel_w + spine, panel_h + 2 * edge_y
-    im = Image.new("RGB", (px(full_w), px(full_h)), "black")
-    dr = ImageDraw.Draw(im)
-    fx = edge_x + panel_w + spine                       # lewa krawędź przodu (po przycięciu)
-    fcx = px(fx + panel_w / 2)
-
-    # --- przód
+def draw_front(im, dr, fx, fcx, edge_y, panel_w, panel_h, hinge):
+    """Przód tomu 1: tytuł z kropek, jeż, lupa, etykiety."""
     title = dot_text("COZY", 2.0)
     im.paste(title, (fcx - title.width // 2, px(edge_y + 0.55)), title)
     dr.text((fcx, px(edge_y + 2.95)), "DOT BY LETTER", font=font(XB, 0.78), fill="white", anchor="mm")
@@ -140,20 +131,43 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | 
     dr.text((fcx, px(edge_y + panel_h - 0.6)), "Cute Animals · Cozy Treats · Seasonal Scenes · One-Sided Pages",
             font=font(BOLD, 0.2), fill="white", anchor="mm")
 
+
+def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | None = None,
+          edge_x: float = BLEED, edge_y: float = BLEED, panel_w: float = TRIM_W, panel_h: float = TRIM_H,
+          hinge: float = 0.0, trim: str = "8.5 × 11", front_image: str | None = None, back: list | None = None,
+          spine_text: str = "COZY DOT BY LETTER",
+          bullet: str = "• 50 cozy pictures: animals in scarves, sweet treats, autumn and winter"):
+    """Paperback: domyślne wartości. Hardcover: edge_* = zawinięcie na tekturę, panel_* i spine z szablonu KDP."""
+    spine = pages * 0.002252 if spine is None else spine
+    full_w, full_h = 2 * edge_x + 2 * panel_w + spine, panel_h + 2 * edge_y
+    im = Image.new("RGB", (px(full_w), px(full_h)), "black")
+    dr = ImageDraw.Draw(im)
+    fx = edge_x + panel_w + spine                       # lewa krawędź przodu (po przycięciu)
+    fcx = px(fx + panel_w / 2)
+
+    # --- przód
+    if front_image:   # gotowy przód (np. Nano Banana): 95% wysokości panelu, reszta czarna – z dala od linii cięcia
+        art = Image.open(front_image).convert("RGB")
+        h = px(panel_h * 0.95)
+        art = art.resize((round(art.width * h / art.height), h), Image.LANCZOS)
+        im.paste(art, (fcx - art.width // 2, px(edge_y + panel_h / 2) - h // 2))
+    else:
+        draw_front(im, dr, fx, fcx, edge_y, panel_w, panel_h, hinge)
+
     # --- tył
     bx = edge_x
     bcx = px(bx + panel_w / 2)
     dr.text((bcx, px(edge_y + 0.85)), "Watch cozy pictures appear, dot by dot!", font=font(XB, 0.36), fill="white",
             anchor="mm")
     tw = 2.15
-    for k, name in enumerate(BACK):
+    for k, name in enumerate(back or BACK):
         t = dot_picture(name, tw)
         x = px(bx + 0.75 + (k % 3) * (tw + 0.35))
         y = px(edge_y + 1.35 + (k // 3) * 3.0)
         im.paste(t, (x, y), t)
     blurb = ["Every dot has a letter. Color each letter with its color from the key,",
              "and a cute hidden picture slowly comes to life on the black page.",
-             "", "• 50 cozy pictures: animals in scarves, sweet treats, autumn and winter",
+             "", bullet,
              "• Bright colors glow on black backgrounds – no background to color",
              "• Same letter = same color in the whole book",
              "• Key on the facing page – bleed-through never touches a picture",
@@ -165,7 +179,7 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | 
     # --- grzbiet (≥ 79 stron: tekst dozwolony, 0,0625" odstępu od krawędzi grzbietu)
     if pages >= 79:
         sp = Image.new("RGBA", (px(panel_h - 1.0), px(spine - 0.125)), (0, 0, 0, 0))
-        ImageDraw.Draw(sp).text((sp.width // 2, sp.height // 2), f"COZY DOT BY LETTER  ·  {author.upper()}",
+        ImageDraw.Draw(sp).text((sp.width // 2, sp.height // 2), f"{spine_text}  ·  {author.upper()}",
                                 font=font(XB, (spine - 0.125) * 0.8), fill="white", anchor="mm")
         sp = sp.rotate(-90, expand=True)
         im.paste(sp, (px(edge_x + panel_w + 0.0625), px(edge_y + 0.5)), sp)
@@ -186,7 +200,21 @@ def main():
     ap.add_argument("--author", default="Robert Tomecki")
     ap.add_argument("--hardcover", nargs=5, type=float, metavar=("SPINE", "EDGE_X", "EDGE_Y", "PANEL_W", "PANEL_H"),
                     help="wymiary z kalkulatora KDP dla twardej oprawy (cale); 8,25×11, 106 str.: 0.428 0.591 0.5905 8.446 11.236 (= 18,502 × 12,417 z kalkulatora)")
+    ap.add_argument("--front-image", help="gotowy przód okładki (PNG), zamiast rysowanego")
+    ap.add_argument("--art", help="katalog obrazków tomu (miniatury na tyle)")
+    ap.add_argument("--back", nargs=6, help="6 nazw obrazków (bez .png) na tył")
+    ap.add_argument("--spine-text", default="COZY DOT BY LETTER")
+    ap.add_argument("--bullet", default="• 50 cozy pictures: animals in scarves, sweet treats, autumn and winter")
+    ap.add_argument("--out", help="ścieżka PDF okładki innego tomu (podglądy obok)")
     a = ap.parse_args()
+    global ART
+    if a.art:
+        ART = Path(a.art)
+    if a.out:
+        out = Path(a.out)
+        build(a.pages, out, out.with_name(out.stem + "_preview.png"), a.author, front_image=a.front_image,
+              back=a.back, spine_text=a.spine_text, bullet=a.bullet)
+        return
     out = BOOK / "output" / "dot-by-letter_8.5x11_cover.pdf"
     if a.hardcover:
         sp, ex, ey, pw, ph = a.hardcover
