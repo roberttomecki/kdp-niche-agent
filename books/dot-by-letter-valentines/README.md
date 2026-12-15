@@ -1,5 +1,8 @@
 # Cozy Dot by Letter: Valentine's Edition – 8,5 × 11" (KDP paperback) · książka 7, seria tom 2
 
+**Status:** paperback wysłany do KDP 15.12.2026 (In review), 9,99 $; seria „cozy dot by letter” utworzona
+(do poprawy na „Cozy Dot by Letter” i dopisania tomu 1 po recenzji).
+
 **Dlaczego:** nisza „dot by letter coloring book for adults” (ocena 76, raport 14.12.2026: 8 nowych książek
 sprzedaje, mediana opinii 2,5), a sezonowe tomy sprzedają (Winter Magic BSR 27 tys.). Walentynki 14.02 –
 wydanie w oknie 30–90 dni przed szczytem. Tom 2 wspiera sprzedaż tomu 1 (seria).
