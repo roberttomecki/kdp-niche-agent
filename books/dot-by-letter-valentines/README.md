@@ -1,4 +1,4 @@
-# Cozy Dot by Letter: Valentine's Edition – 8,5 × 11" (KDP paperback) · książka 7, seria tom 2
+# Cozy Dot by Letter: Valentine's Edition – 8,5 × 11" (KDP paperback) · seria Cozy Dot by Letter, tom 2
 
 **Status:** paperback wysłany do KDP 15.12.2026 (In review), 9,99 $;
 tom 1 (paperback + hardcover) dodany do serii 15.12.2026 jako Main content; seria „Cozy Dot by Letter”, kolejność: tom 1 → Valentine's, bez numerów.
