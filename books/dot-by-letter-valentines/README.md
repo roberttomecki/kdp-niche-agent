@@ -39,6 +39,7 @@ python books/dot-by-letter/cover/make_cover.py --pages 106 --hardcover 0.428 0.5
        --out $V/output/dot-by-letter-valentines_8.25x11_hardcover_cover.pdf
 ```
 Okładka 18,502 × 12,417" (wymiary jak tom 1 – ta sama liczba stron); przód zwężony o strefę zawiasu.
+Print Previewer bez uwag 15.12.2026, **ISBN hardcovera 9798152968972**.
 KDP: Trim 8.25 × 11, B&W white, Bleed, Matte; cena 22,99 $ / 17,99 £ / 20,99 € (tantiema ~6,30 $).
 
 ## Dane do KDP
