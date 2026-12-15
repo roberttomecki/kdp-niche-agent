@@ -1,6 +1,6 @@
 # Cozy Dot by Letter: Valentine's Edition – 8,5 × 11" (KDP paperback) · seria Cozy Dot by Letter, tom 2
 
-**Status:** paperback wysłany do KDP 15.12.2026 (In review), 9,99 $;
+**Status:** paperback wysłany do KDP 15.12.2026 (In review), 9,99 $, **ASIN `PB_ASIN`**; hardcover **ASIN `HC_ASIN`**;
 tom 1 (paperback + hardcover) dodany do serii 15.12.2026 jako Main content; seria „Cozy Dot by Letter”, kolejność: tom 1 → Valentine's, bez numerów.
 
 **Dlaczego:** nisza „dot by letter coloring book for adults” (ocena 76, raport 14.12.2026: 8 nowych książek
@@ -80,5 +80,19 @@ KDP: Trim 8.25 × 11, B&W white, Bleed, Matte; cena 22,99 $ / 17,99 £ / 20,99 �
 - **Druk:** czarno-białe, biały papier, **bleed: TAK**, 8,5 × 11", okładka matowa.
 - **Cena:** 9,99 $ (tantiema ~3,15 $ jak tom 1), bez Expanded Distribution.
 
-**Po publikacji:** `/dodaj ASIN Cozy Dot by Letter Valentine's`; A+ (te same moduły co tom 1, nowe grafiki);
-reklamy z frazami walentynkowymi do 14.02, potem wyłączyć.
+## Po publikacji – checklista
+
+ASIN-y (uzupełnić, gdy KDP je nada): paperback **ASIN `PB_ASIN`** · hardcover **ASIN `HC_ASIN`**
+(linki: https://www.amazon.com/dp/PB_ASIN · https://www.amazon.com/dp/HC_ASIN).
+
+1. **Hardcover:** opublikować (ISBN 9798152968972, 22,99 $ / 17,99 £ / 20,99 €), seria `Cozy Dot by Letter` jako tom 2.
+2. **Telegram:** `/dodaj PB_ASIN Cozy Dot by Letter Valentine's` oraz `/dodaj HC_ASIN Cozy Dot by Letter Valentine's HC`.
+3. **A+** (KDP → Marketing → A+ Content Manager): treść `Cozy Dot by Letter – A+` z tomu 1
+   (`books/dot-by-letter/marketing/PLAN.md`) → *Edit* → *Apply ASINs* → dopisać `PB_ASIN` i `HC_ASIN`
+   (przy okazji `B0HTT65Q9F` – hardcover tomu 1) → *Submit*. Ta sama treść dla całej serii.
+4. **Połączenie formatów:** na stronie paperbacka muszą być oba formaty (Paperback / Hardcover). KDP łączy je sam
+   do ~3 dni, gdy tytuł, autor i seria są identyczne; jeśli nie – Help → Contact Us → *Product Page* →
+   *Link print formats* z oboma ASIN-ami. Sprawdzić też stronę serii (tom 1 + tom 2).
+5. **Author Central:** *Claim* oba nowe ASIN-y.
+6. **Reklamy** wg `books/dot-by-letter/marketing/PLAN.md` z frazami walentynkowymi (słowa kluczowe powyżej),
+   gdy strona pokazuje „In stock”; **wyłączyć po 14.02**.
