@@ -78,7 +78,7 @@ python tools/cover_lineup.py --keyword "dot by letter coloring book for adults" 
 - **Druk:** czarno-białe wnętrze, biały papier, **bleed: TAK**, 8,5 × 11", okładka matowa.
 - **Cena:** 9,99 $ (60%): tantiema **3,15 $** (druk wg KDP 2,84 $). Rynki UK/DE/… – KDP
   przelicza automatycznie, zaokrąglić do x,99.
-- **Bez serii** (low-content). Nie używać słów z tytułów konkurencji („Cozy Mystery”, „Whimsy Escape” itp.).
+- **Seria:** „Cozy Dot by Letter” (od 15.12.2026, razem z tomem 2 Valentine's, kolejność Un-ordered). Nie używać słów z tytułów konkurencji („Cozy Mystery”, „Whimsy Escape” itp.).
 
 **Po publikacji:** w Telegramie `/dodaj ASIN Cozy Dot by Letter`; Author Central – dodaj książkę.
 **A+ i piny:** `python books/dot-by-letter/marketing/make_marketing.py` → `output/marketing/` (nagłówek
