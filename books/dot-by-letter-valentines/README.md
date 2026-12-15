@@ -30,6 +30,17 @@ python books/dot-by-letter/cover/make_cover.py --pages 106 --art $V/art/src --fr
   `output/cover_variants_lineup.png`.
 - Wnętrze: 106 stron, układ jak tom 1 (klucz po lewej, obrazek po prawej, stałe litery A–V), 0 elementów poza strefą.
 
+## Hardcover 8,25 × 11 (prezent)
+
+```bash
+DOT_TRIM_W=8.25 python books/dot-by-letter/make_interior.py --art $V/art/src --title "Cozy Dot by Letter" \
+       --subtitle "Valentine's Edition" --out $V/output/dot-by-letter-valentines_8.25x11_hardcover_interior.pdf
+python books/dot-by-letter/cover/make_cover.py --pages 106 --hardcover 0.428 0.591 0.5905 8.446 11.236 … (te same --art/--front-image/--back/--spine-text/--bullet) \
+       --out $V/output/dot-by-letter-valentines_8.25x11_hardcover_cover.pdf
+```
+Okładka 18,502 × 12,417" (wymiary jak tom 1 – ta sama liczba stron); przód zwężony o strefę zawiasu.
+KDP: Trim 8.25 × 11, B&W white, Bleed, Matte; cena 22,99 $ / 17,99 £ / 20,99 € (tantiema ~6,30 $).
+
 ## Dane do KDP
 
 - **Title:** `Cozy Dot by Letter: Valentine's Edition`

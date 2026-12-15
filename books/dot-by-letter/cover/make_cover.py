@@ -148,7 +148,10 @@ def build(pages: int, out_pdf: Path, preview: Path, author: str, spine: float | 
     # --- przód
     if front_image:   # gotowy przód (np. Nano Banana): 95% wysokości panelu, reszta czarna – z dala od linii cięcia
         art = Image.open(front_image).convert("RGB")
-        h = px(panel_h * 0.95)
+        # twarda oprawa: grafika węższa o zawias z obu stron (minus ~0,2" własnego marginesu grafiki)
+        # shortcut: zakłada ≥0,2" pustego tła przy krawędziach grafiki z Nano Banana – sprawdzać na podglądzie ze strefami
+        avail_w = panel_w - 2 * max(0.0, hinge - 0.2)
+        h = px(min(panel_h * 0.95, avail_w * art.height / art.width))
         art = art.resize((round(art.width * h / art.height), h), Image.LANCZOS)
         im.paste(art, (fcx - art.width // 2, px(edge_y + panel_h / 2) - h // 2))
     else:
@@ -212,8 +215,12 @@ def main():
         ART = Path(a.art)
     if a.out:
         out = Path(a.out)
+        hc = {}
+        if a.hardcover:
+            sp, ex, ey, pw, ph = a.hardcover
+            hc = dict(spine=sp, edge_x=ex, edge_y=ey, panel_w=pw, panel_h=ph, hinge=0.394 + 0.125, trim="8.25 × 11")
         build(a.pages, out, out.with_name(out.stem + "_preview.png"), a.author, front_image=a.front_image,
-              back=a.back, spine_text=a.spine_text, bullet=a.bullet)
+              back=a.back, spine_text=a.spine_text, bullet=a.bullet, **hc)
         return
     out = BOOK / "output" / "dot-by-letter_8.5x11_cover.pdf"
     if a.hardcover:
