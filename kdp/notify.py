@@ -34,6 +34,23 @@ def send(text: str) -> bool:
         return False
 
 
+def send_file(path: Path, caption: str = "") -> bool:
+    """Wyślij plik (raport .txt, obrazek .png) jako dokument."""
+    if not configured():
+        return False
+    try:
+        with open(path, "rb") as fh:
+            r = requests.post(API.format(token=os.environ["TELEGRAM_TOKEN"], method="sendDocument"),
+                              data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "caption": caption[:1000]},
+                              files={"document": (Path(path).name, fh)}, timeout=120)
+        if r.status_code != 200:
+            log.warning("Telegram: błąd %s %s", r.status_code, r.text[:200])
+        return r.status_code == 200
+    except (requests.RequestException, OSError) as e:
+        log.warning("Telegram: %s", safe(e))
+        return False
+
+
 def safe(err) -> str:
     """Treść błędu bez tokena bota (requests wkleja do błędu cały URL z tokenem, a log trafia do journala)."""
     token = os.getenv("TELEGRAM_TOKEN")

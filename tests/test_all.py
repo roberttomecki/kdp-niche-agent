@@ -342,3 +342,11 @@ def test_gemini_image_helpers():
     assert extract_image(resp) == b"PNG" and extract_image({"candidates": []}) is None
     subj = load_subjects(Path(__file__).resolve().parents[1] / "books" / "dot-by-letter" / "subjects.txt")
     assert len(subj) == 50 and len({slug(s) for s in subj}) == 50
+
+
+def test_bot_console_commands():
+    from kdp.bot import Bot, _recent
+    assert _recent([("a", 100 * 86400), ("b", 99 * 86400), ("c", 90 * 86400)], lambda r: r[1]) == [("a", 8640000), ("b", 8553600)]
+    b = Bot(Path(__file__).resolve().parents[1], Path("/nonexistent.db"), Path("/nonexistent.txt"))
+    assert b.cmd_history("").startswith("Użycie") and b.cmd_skan(" , ").startswith("Użycie")
+    assert "knitting-pattern-notebook" in b.cmd_lineup("../etc fraza")   # nieznany katalog → lista, bez ścieżek spoza books/
