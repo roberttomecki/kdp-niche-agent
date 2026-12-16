@@ -1,0 +1,55 @@
+# Cozy Dot by Letter: Valentine's – tematy (gen_images.py --subjects … --out art/src)
+# --- zwierzęta
+a teddy bear holding a big red heart
+two kittens sharing a heart
+a puppy holding a heart balloon
+a penguin couple holding hands
+a hedgehog hugging a heart
+a fox holding a red rose
+a bunny with a heart-shaped cookie
+a pair of lovebirds on a branch
+a sloth hugging a heart
+an owl couple on a branch
+a raccoon holding a heart-shaped lollipop
+a red panda holding a valentine card
+a koala hugging a heart
+two swans forming a heart with their necks
+an elephant holding a heart balloon with its trunk
+a frog holding a rose
+a dachshund puppy wearing a bow
+a bear writing a love letter
+a snail with a heart-shaped shell
+a bee carrying a heart
+a big cute ladybug with heart-shaped spots
+a little cupid teddy bear with wings and a bow
+a unicorn with a heart on its side
+# --- słodycze i napoje
+a box of heart-shaped chocolates
+a cupcake with a heart on top
+a cup of hot chocolate with heart marshmallows
+a strawberry dipped in chocolate
+a heart-shaped cake with frosting
+a heart-shaped donut with sprinkles
+a stack of heart-shaped pancakes
+two coffee mugs with hearts
+a teapot with a heart pattern
+a heart-shaped lollipop
+a jar full of candy hearts
+# --- kwiaty i prezenty
+a bouquet of red roses
+a bouquet of tulips
+a heart-shaped wreath of flowers
+a potted plant with heart-shaped leaves
+a gift box with a big bow
+a love letter with a heart seal
+a padlock with a heart and a key
+a heart-shaped snow globe
+# --- miejsca i rzeczy
+a cozy cottage with heart-shaped windows
+a mushroom house with a heart door
+a heart-shaped hot air balloon
+a bicycle with heart balloons
+a red mailbox full of valentine cards
+a picnic basket with a heart blanket
+a bird house decorated with hearts
+a knitted sweater with a heart pattern

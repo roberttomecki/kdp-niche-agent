@@ -83,6 +83,7 @@ def main():
     ap.add_argument("--out", default=str(HERE / "art" / "src"))
     ap.add_argument("--only", action="append", help="tylko ten temat (można wiele razy)")
     ap.add_argument("--redo", action="store_true", help="nadpisz istniejące pliki")
+    ap.add_argument("--extra", default="", help="dodatkowa reguła doklejana do tematu (np. paleta tomu sezonowego)")
     a = ap.parse_args()
     key = os.getenv("GEMINI_API_KEY")   # puste = klucz z proxy (sesja w chmurze)
     model = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
@@ -95,7 +96,7 @@ def main():
         if path.exists() and not a.redo:
             continue
         try:
-            path.write_bytes(generate(s, model, key))
+            path.write_bytes(generate(f"{s}. {a.extra}" if a.extra else s, model, key))
             done += 1
             print(f"[{i}/{len(subjects)}] {path.name}")
         except Exception as e:   # jeden nieudany temat nie przerywa paczki
