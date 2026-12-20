@@ -53,6 +53,8 @@ maksymalny opłacalny CPC ≈ 0,31 $. Start nieco wyżej (zbieranie danych), pot
 
 ## 3. Pinterest (konto firmowe, tablica „Coloring Books for Adults”)
 
+Pełny plan serii (piny 4–5 tomu 1, piny tomu 2, harmonogram): `PINTEREST.md`.
+
 Link każdego pinu: https://www.amazon.com/dp/B0HTK3LMKB
 
 - `pin_1_before-after_1000x1500.jpg`
